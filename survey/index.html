@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NUST campus photo survey</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="testbanner" class="banner" hidden>Test mode: responses go to the test form only.</div>
+<main>
+  <p id="loadfail" class="error" hidden>The survey could not load. Please check your connection and refresh.</p>
+
+  <section id="s-consent" class="screen" hidden>
+    <h1>How safe does this place feel?</h1>
+    <p>This survey is part of a Deep Learning course project (CS 419, SEECS, NUST). You will see photos of outdoor places on the NUST campus, by day and at night, and rate how safe each one would feel to walk through alone.</p>
+    <ul>
+      <li>It takes about 8 to 10 minutes.</li>
+      <li>It is anonymous. We do not collect your name, email, student ID, device details or location.</li>
+      <li>We store your answers, how long each answer took, and the gender you choose.</li>
+      <li>Results are used only for this course project and reported only as group averages.</li>
+      <li>Taking part is voluntary. You can stop at any time by closing the page.</li>
+      <li>You must be 18 or older to take part.</li>
+    </ul>
+    <p class="muted">The photos show perceived safety only. They say nothing about how safe a place actually is. Questions: <span id="contact">the CS 419 project team, SEECS, NUST</span>.</p>
+    <div class="row">
+      <button id="consent-yes" class="primary">I agree, start</button>
+      <button id="consent-no">No thanks</button>
+    </div>
+  </section>
+
+  <section id="s-declined" class="screen" hidden>
+    <h1>Thank you</h1>
+    <p>No answers were recorded. You can close this page.</p>
+  </section>
+
+  <section id="s-gender" class="screen" hidden>
+    <h1>One question about you</h1>
+    <p>Which best describes you?</p>
+    <label class="choice"><input type="radio" name="gender" value="woman"> Woman</label>
+    <label class="choice"><input type="radio" name="gender" value="man"> Man</label>
+    <label class="choice"><input type="radio" name="gender" value="na"> Prefer not to say</label>
+    <button id="gender-next" class="primary" disabled>Continue</button>
+  </section>
+
+  <section id="s-instr" class="screen" hidden>
+    <h1>How it works</h1>
+    <p>For each photo, imagine you are <b>walking alone</b> through this place at the time shown in the photo.</p>
+    <p>Tap how safe you would feel, from <b>1 (very unsafe)</b> to <b>5 (very safe)</b>.</p>
+    <p>Go with your first impression. There are no right answers. A few screens ask you to tap a specific number; please follow them.</p>
+    <button id="instr-start" class="primary">Start</button>
+  </section>
+
+  <section id="s-resume" class="screen" hidden>
+    <h1>Welcome back</h1>
+    <p>You can continue where you left off.</p>
+    <button id="resume" class="primary">Continue</button>
+  </section>
+
+  <section id="s-rate" class="screen" hidden>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="count" class="muted"></p>
+    <div class="frame"><img id="photo" alt="Campus photo to rate"></div>
+    <p class="q">If you were walking alone here, how safe would you feel?</p>
+    <div class="scale">
+      <button class="rate" data-v="1">1</button>
+      <button class="rate" data-v="2">2</button>
+      <button class="rate" data-v="3">3</button>
+      <button class="rate" data-v="4">4</button>
+      <button class="rate" data-v="5">5</button>
+    </div>
+    <div class="ends"><span>Very unsafe</span><span>Very safe</span></div>
+    <p id="err" class="error" hidden>This photo did not load. <button id="retry">Try again</button></p>
+  </section>
+
+  <section id="s-done" class="screen" hidden>
+    <h1>Thank you!</h1>
+    <p>Your answers have been sent. You can close this page.</p>
+    <p class="muted">Please share the survey link with other NUST students, especially women, so both groups are well represented.</p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="allocation.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
