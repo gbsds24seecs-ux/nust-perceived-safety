@@ -1,0 +1,14 @@
+# Pinned to the versions the interim results were produced with (2026-12-14).
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.15.0
+pillow==13.0.0.post1
+matplotlib==3.11.2
+pytest==9.1.1
+
+# Only needed to re-extract embeddings from the published images
+# (`make embeddings`). Reproducing the interim results from the
+# embeddings shipped in data/embeddings/ does not need it.
+open_clip_torch==4.3.0
