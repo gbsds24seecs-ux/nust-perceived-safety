@@ -97,7 +97,7 @@ The blur removal was done on **12 December at about 15:30**, by eye, over all 33
 
 **What a rater is asked.** Gender (woman / man / prefer not to say) and nothing else. No name, no email, no age, no department, no free text.
 
-**Allocation.** Within each zone, day-only, night-only and paired locations are stratified with randomised rounding; single-photo slots are balanced first and pairs fill the rest. Every rater sees **exactly 30 day and 30 night photographs**, and **no rater ever sees both the day and the night photograph of the same location** — otherwise a rater's own day rating would anchor their night rating for that spot. The allocation is deterministic in the rater id, so a rater who reloads resumes the same sequence.
+**Allocation.** Within each zone, day-only, night-only and paired locations are stratified with randomised rounding; single-photo slots are balanced first and pairs fill the rest. Every rater is given **exactly 30 day and 30 night photographs** (598 of the 601 kept raters finished all 60; three stopped early, at 29, 29 and 38 ratings), and **no rater ever sees both the day and the night photograph of the same location** — otherwise a rater's own day rating would anchor their night rating for that spot. The allocation is deterministic in the rater id, so a rater who reloads resumes the same sequence.
 
 **Attention checks.** Two per rater, each an image carrying a visible instruction to select a specific value, placed at median positions 12 and 41 of 62 items.
 
@@ -128,7 +128,7 @@ Nobody was dropped for straight-lining or for too few ratings. The three raters 
 
 | Group | min per image | median | max | images with ≥10 ratings |
 |---|---|---|---|---|
-| Women | 13 | 32 | 55 | 504 / 504 |
+| Women | 13 | 32.5 | 55 | 504 / 504 |
 | Men | 11 | 26 | 42 | 504 / 504 |
 | All | 32 | 58 | 89 | 504 / 504 |
 
@@ -183,7 +183,7 @@ Every later step reloads the manifest, recomputes its hash, and refuses to run i
 | No two images share a file hash | PASS — 0 shared |
 | Test zone not among development zones | PASS |
 | LOZO folds exactly cover the development zones | PASS |
-| No test–development pair with embedding cosine > 0.985 | run with the embeddings; reported with the results |
+| No test–development pair with embedding cosine > 0.985 | PASS — 0 pairs, max 0.957 (`results/interim/leakage_checks.md`) |
 
 **One disclosure.** The first run of the ratings pipeline, before the dev-only switch existed, computed a pooled split-half reliability across all six zones. No model, hyper-parameter, metric or exclusion was chosen using it, and every reliability figure quoted in this datasheet and in the report is recomputed over the development zones alone. We record it here rather than leave it unsaid.
 
@@ -219,7 +219,7 @@ We would rather state these than have them found.
 5. **All 18 pairs are cross-device.** In every one of the 18, the day photograph and the night photograph were taken on different phones. So the within-pair day/night comparison is confounded with camera, and we do not use it as evidence on its own.
 6. **Camera and time of day are partly confounded generally**, not just in the pairs, because the two rounds were shot on different phones.
 7. **Many night photographs were taken from a moving car**, through glass. This affects framing, reflections and sharpness in a way that is not independent of which places are night-photographed.
-8. **46 photographs have a zone assigned by eye** because they carry no GPS, and 91 more sit near a zone border. Since zone is the split unit, these are the images whose split membership is least certain. The main analysis includes all 612; a sensitivity analysis repeats the headline results without the 46.
+8. **46 photographs have a zone assigned by eye** because they carry no GPS, and 91 more sit near a zone border. Since zone is the split unit, these are the images whose split membership is least certain. The main analysis includes all 612; a sensitivity analysis repeats the headline results without them (41 of the 46 fall in the development zones, the other 5 in the sealed test zone).
 9. **No response times**, so no direct speeder detection (§6).
 10. **Perceived safety is not safety.** These labels record how a place *looks* to a viewer who has never been given context. A well-lit place can be unsafe and a dark one can be fine. Nothing in this dataset should be used to route people, to allocate policing, or to label any location as dangerous.
 11. **Gender is self-reported and binary in the released data.** Raters could choose "prefer not to say"; those raters count toward the all-rater target but toward neither group, because the project's question is specifically about two groups.
@@ -236,7 +236,7 @@ Released in the project repository under `data/`:
 | `splits.json`, `splits.sha256` | the frozen split declaration and its hash |
 | `ratings_long.csv` | one row per rating: salted rater pseudonym, gender, image id, rating |
 | `targets.csv` | per image and group: counts 1–5, n, mean, sd, distribution, validity flag |
-| `embeddings/*.npz` | frozen CLIP (and DINOv2) image embeddings, keyed by image id |
+| `embeddings/*.npz` | frozen CLIP image embeddings, keyed by image id (DINOv2 was deferred with ablation A4) |
 
 The 612 images themselves stay in the public survey repository, which the README links to, and are additionally packaged as a single Drive zip with the public manifest.
 
