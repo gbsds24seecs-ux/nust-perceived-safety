@@ -148,7 +148,7 @@ def figure2(data: Path, results: Path, out: Path):
     ax2.set_ylim(min(-0.09, min(drawn) - 0.03), ceil + 0.07)
     ax2.set_xticks(x, order)
     ax2.set_ylabel("Spearman on the women−men gap")
-    ax2.set_title("…and none predicts the gap at all", loc="left")
+    ax2.set_title("…and only the day/night baselines carry gap signal", loc="left")
     _despine(ax2)
 
     fig.suptitle("Figure 2  Models vs the measurement limit, development zones  — PRELIMINARY",

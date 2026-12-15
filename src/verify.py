@@ -133,8 +133,7 @@ def main(argv=None):
               "H1 night-minus-day recomputed", f"mine {gap_n - gap_d:+.4f} vs harness {report['h1']['night_minus_day']['estimate']:+.4f}")
 
     # ---- 5. exclusion counts against the released long file
-    rep = json.loads(find(res if (res / "ratings_report.json").exists() else d,
-                          "ratings_report.json").read_text())
+    rep = json.loads(find(res, "exclusions.json").read_text())
     all_long = pd.read_csv(find(d, "ratings_long.csv", "../release/ratings_long.csv"))
     ok &= say(all_long.rater.nunique() == rep["raters_kept"], "rater count matches the exclusion log",
               f"{all_long.rater.nunique()} vs {rep['raters_kept']}")
