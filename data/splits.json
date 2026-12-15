@@ -1,0 +1,25 @@
+{
+ "test_zone": "Z4",
+ "dev_zones": [
+  "Z1",
+  "Z2",
+  "Z3",
+  "Z5",
+  "Z6"
+ ],
+ "lozo_folds": [
+  "Z1",
+  "Z2",
+  "Z3",
+  "Z5",
+  "Z6"
+ ],
+ "reason": "Test zone chosen 2026-12-12 13:55 PKT from the zone report alone (images, locations, night share, brightness), before any survey rating existed, and recorded in Amendment 3 on Drive before the survey went LIVE at 15:05 PKT on 2026-12-12. Z4 is mid-size (108 images, 102 locations) with mixed lighting (night share 0.54) and 6 day/night pairs; Z1 and Z5 are too large, Z2 and Z3 too small and mostly night, Z6 has no pairs. File generated in the interim run on 2026-12-14; no zone-level rating has been inspected at any point.",
+ "manifest_hash": "a975fb2a612c719f",
+ "n_images": 612,
+ "n_test_images": 108,
+ "declared_at": "2026-12-14",
+ "declared_at_utc": "2026-12-14T07:19:36+00:00",
+ "forced": false,
+ "history": []
+}
