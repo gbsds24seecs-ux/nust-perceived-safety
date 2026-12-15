@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# private working data: never committed
+data/real/
+data/placeholder/
+*.sha256_orig
+id_salt.txt
+name_mapping*.csv
+photo_meta*.csv
+sheet_export*.csv
