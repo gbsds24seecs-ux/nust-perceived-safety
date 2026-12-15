@@ -1,0 +1,59 @@
+{
+ "raters_in": 604,
+ "raters_kept": 601,
+ "excluded_by_rule": {
+  "R2_attention": 2,
+  "R0_research_test_rater": 1
+ },
+ "ratings_dropped_R6_over_60s": 0,
+ "ratings_dropped_off_manifest": 0,
+ "photo_ratings_kept": 35976,
+ "kept_by_gender": {
+  "woman": 336,
+  "man": 265
+ },
+ "share_women_of_kept": 0.559,
+ "tab_hidden_ratings_kept": 0,
+ "images": 612,
+ "images_valid_women": 612,
+ "images_dropped_women": 0,
+ "images_valid_men": 612,
+ "images_dropped_men": 0,
+ "images_valid_all": 612,
+ "images_dropped_all": 0,
+ "median_ratings_per_image": {
+  "women": 33.0,
+  "men": 26.0,
+  "all": 59.0
+ },
+ "noise_ceiling": {
+  "women": {
+   "reliability": 0.9218112732274597,
+   "spearman_ceiling": 0.9601073619573179,
+   "lo": 0.9558234047642284,
+   "hi": 0.9643900057712487,
+   "reps": 200
+  },
+  "men": {
+   "reliability": 0.87026357950962,
+   "spearman_ceiling": 0.9328723127686399,
+   "lo": 0.9250143354485604,
+   "hi": 0.9391743300173947,
+   "reps": 200
+  },
+  "all": {
+   "reliability": 0.9297526233871074,
+   "spearman_ceiling": 0.9642354407044523,
+   "lo": 0.9605575170458149,
+   "hi": 0.9667542721625062,
+   "reps": 200
+  },
+  "gap": {
+   "reliability": 0.12555357912666668,
+   "spearman_ceiling": 0.34727589482277643,
+   "lo": 0.19906238390618358,
+   "hi": 0.4588027145760664,
+   "reps": 200
+  }
+ }
+}
