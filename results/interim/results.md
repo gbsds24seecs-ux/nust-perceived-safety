@@ -1,6 +1,6 @@
 # PRELIMINARY results - development zones only
 
-Zones Z1, Z2, Z3, Z5, Z6. Test zone Z4 is sealed: it was not loaded, scored or plotted for this run. Manifest a975fb2a612c719f.
+Zones Z1, Z2, Z3, Z5, Z6. Test zone Z4 is sealed: none of its ratings were loaded, scored or plotted for this run. Manifest a975fb2a612c719f.
 
 Every figure is a pooled **out-of-fold** leave-one-zone-out prediction: each image is predicted by a model that never trained on its zone. These numbers are still tuned-on (lambda was chosen by LOZO over these same zones), so they are optimistic relative to the sealed test zone, which is evaluated once, for the final submission.
 
@@ -99,4 +99,4 @@ Fold by fold. Z2 (28 locations) and Z3 (24) are small, so their columns are nois
 | A3 | Z6 | 101 | 0.526 | 0.476 | 0.333 |
 
 Predictions file sha256: `0568c83e33cb09e0ea95463e33108def883471891f66cfe90ac000923194b3fa`
-Runtime: 183.8 s
+Runtime: 175.8 s

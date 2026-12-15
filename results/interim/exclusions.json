@@ -1,0 +1,68 @@
+{
+ "raters_in": 604,
+ "raters_kept": 601,
+ "excluded_by_rule": {
+  "R0_research_test_rater": 1,
+  "R2_attention": 2
+ },
+ "ratings_dropped_R6_over_60s": 0,
+ "ratings_dropped_off_manifest": 0,
+ "photo_ratings_kept": 35976,
+ "kept_by_gender": {
+  "woman": 336,
+  "man": 265
+ },
+ "share_women_of_kept": 0.559,
+ "rater_level_scope": "all raters, all zones (rater-level rules are zone-independent)",
+ "image_level_scope": "development zones only (Z1, Z2, Z3, Z5, Z6); the test zone Z4 is sealed and none of its ratings are read here",
+ "images_dev": 504,
+ "ratings_dev": 29382,
+ "images_valid_women": 504,
+ "images_valid_men": 504,
+ "images_valid_all": 504,
+ "min_ratings_per_image": {
+  "women": 13,
+  "men": 11,
+  "all": 32
+ },
+ "median_ratings_per_image": {
+  "women": 32.5,
+  "men": 26.0,
+  "all": 58.0
+ },
+ "max_ratings_per_image": {
+  "women": 55,
+  "men": 42,
+  "all": 89
+ },
+ "noise_ceiling": {
+  "women": {
+   "reliability": 0.9199057751805146,
+   "spearman_ceiling": 0.9591141310379632,
+   "lo": 0.9545456503051236,
+   "hi": 0.9629797834379275,
+   "reps": 200
+  },
+  "men": {
+   "reliability": 0.8683008942384464,
+   "spearman_ceiling": 0.9318181106953531,
+   "lo": 0.924101574557602,
+   "hi": 0.9397182997248962,
+   "reps": 200
+  },
+  "all": {
+   "reliability": 0.9288102897311705,
+   "spearman_ceiling": 0.96374597546225,
+   "lo": 0.9602681926161888,
+   "hi": 0.967676769836462,
+   "reps": 200
+  },
+  "gap": {
+   "reliability": 0.10514744046887087,
+   "spearman_ceiling": 0.30780118750389396,
+   "lo": 0.0,
+   "hi": 0.44490586163045925,
+   "reps": 200
+  }
+ }
+}
