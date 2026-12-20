@@ -1,0 +1,6 @@
+{
+ "k": 5,
+ "percentile": 95,
+ "threshold": 0.1825045347213745,
+ "median_heldout_distance": 0.12087175250053406
+}

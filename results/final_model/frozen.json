@@ -1,0 +1,21 @@
+{
+ "frozen_at_utc": "2026-12-20T12:14:29Z",
+ "config": "C3",
+ "hyperparams": {
+  "lam": 0.01
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "manifest_hash": "a975fb2a612c719f",
+ "splits_sha256": "99b903febe18bd8f47492f8acd8f935e436330f2736d8eb1cebb4c0bc8643b3e",
+ "embeddings_sha256": "6da9d122c89ac509d9021d01ba2cd2981695c6f7a9e4fe10d9c83da622b7c5be",
+ "dev_predictions_sha256": "fe1b7ef07a3af309a6b6c8eb87a4c03fa0446c8247288fab221dbc6f41865874",
+ "bundle_sha256": "daf6d31d9846bce13dfb7291d3246c37252f5f85d1f89eeb7cd38ff9dbade916",
+ "unfamiliar_threshold": 0.1825045347213745,
+ "fit_seconds": 547.8
+}
