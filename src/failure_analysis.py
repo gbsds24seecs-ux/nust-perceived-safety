@@ -168,6 +168,10 @@ def robustness(data_dir, d, d_split, hp, configs, seeds):
     if not configs:
         return pd.DataFrame(columns=["config", "perturbation", "group", "mean_shift", "mean_abs_shift",
                                      "spearman_orig", "spearman_perturbed", "night_mean_shift", "day_mean_shift"])
+    if "A6" in configs:
+        from src import models as M
+        za = np.load(data_dir / "embeddings" / "emb_clip_b32_aug.npz")
+        M.AUX["aug"] = (za["ids"], za["X"])
     z = np.load(data_dir / "embeddings" / "emb_clip_b32_robust.npz")
     pos = {k: i for i, k in enumerate(z["ids"])}
     order = [pos[i] for i in d.ids]
