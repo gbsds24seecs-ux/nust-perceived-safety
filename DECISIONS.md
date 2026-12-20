@@ -121,3 +121,31 @@ Why: "we were careful" is not evidence; a failing test is. Rubric: D, A.
 ## D-O Interim numbers are pooled out-of-fold LOZO predictions
 Each development image is predicted by a model that never trained on its zone; predictions are seed-averaged, pooled across folds, and the location bootstrap runs over the pooled development set so comparisons between configurations are paired.
 Caveat stated wherever these numbers appear: lambda was tuned by LOZO over the same zones, so they are tuned-on and optimistic relative to the sealed test zone. Rubric: A, F.
+
+---
+
+# Part II, 2026-12-20 (decisions D-P to D-Z)
+
+## D-P Plan and amendment before results
+Amendment 5 was written and saved to Drive on 20 Dec before any Part II result existed. It fixes A4-A6 settings, the F1 adoption rule, L1, the within-day/night analysis (stated as exploratory in origin), the failure taxonomy, robustness copies, the single Z4 run and prototype rules. Rubric: A, F.
+
+## D-Q A4 through Hugging Face
+`facebook/dinov2-base` CLS embeddings (layer-normed pooler output) with the same mean-RGB padding. torch.hub could not reach the weights in the interim; the Hugging Face copy is the same ViT-B/14 model. Rubric: A.
+
+## D-R A5 from cached tokens
+The token activations entering CLIP's last block are computed once; A5 trains the C3 head on frozen features (exactly C3), then trains the last block, final norm, projection and head together for 8 epochs (batch 32, lr 1e-5 block, 1e-3 head), 3 seeds. Alternatives: full fine-tuning (no GPU, and ~400 images per fold would overfit); unfreezing from the start (the head would push random gradients into the block). Rubric: A, V.
+
+## D-S A6 copies precomputed
+10 augmented copies per development image, embedded once (seed 20261220): flip, crop/zoom 80-100%, rotation up to 5 degrees, no photometric change (Amendment 2). Copies are added to training folds only and inherit targets, zone and location. Rubric: A.
+
+## D-T F1 null, C3 final
+F1 missed its adoption rule (EMD differences -0.003 [-0.01, +0.01] for both groups), so C3 is the final model as declared. A6 performed better than C3 on development and on Z4, but it is an ablation, not the declared fix, so it is not promoted after the fact. Rubric: A, F, V.
+
+## D-U Freeze before Z4
+`src/final_model.py` trained C3 (lambda 0.01, 5 seeds) on all development zones and wrote `frozen.json` with input and bundle hashes; it was saved to Drive at 12:15 UTC on 20 Dec. The single Z4 run followed. Rubric: D, A.
+
+## D-V Z4 evaluated once, all configurations
+Every configuration was trained on the development zones with its LOZO-chosen setting and scored once on Z4. The Z4-only noise ceiling and H1 were computed afterwards from Z4 ratings. Nothing was changed after the run. Rubric: A, F.
+
+## D-W Learning-curve caveat
+Below 100% of locations each seed draws a different subset, so the seed average is a bagged ensemble; this is stated wherever the curves appear. Rubric: F.
