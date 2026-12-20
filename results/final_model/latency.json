@@ -1,0 +1,13 @@
+{
+ "runs": 50,
+ "median_ms": 58.09349099990868,
+ "p95_ms": 63.08421810040272,
+ "min_ms": 52.84975999984454,
+ "max_ms": 63.926722000360314,
+ "cpu_threads": 4,
+ "cpu_count": 4,
+ "machine": "x86_64",
+ "python": "3.13.18",
+ "torch": "2.15.0+cu132",
+ "note": "end to end: file read, padding, CLIP embedding, 5 seed heads, familiarity check"
+}

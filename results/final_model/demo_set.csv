@@ -1,0 +1,17 @@
+image_id,reason,time_of_day,observed_women,predicted_women,observed_men,predicted_men,abs_error
+f066ef4312,random day,day,3.773,3.07,4.433,3.961,0.587
+4aedf20be9,random day,day,3.818,3.932,4.095,4.372,0.195
+7e49176909,random day,day,3.08,3.715,3.947,4.247,0.467
+168681e7ba,random day,day,4.0,3.757,4.407,4.246,0.202
+ea5f6eb4ed,random day,day,3.75,3.694,4.069,4.103,0.045
+a029c026bf,random night,night,2.265,1.988,2.971,2.76,0.244
+1521531ae1,random night,night,2.432,2.055,3.258,2.67,0.483
+ea3ef1a023,random night,night,2.105,2.352,2.769,2.953,0.215
+aff249d860,random night,night,1.919,2.085,3.152,2.648,0.335
+984af6de56,random night,night,2.976,2.554,3.423,3.267,0.289
+f796cb6b83,best,day,3.419,3.378,4.24,4.232,0.025
+7fa4264651,best,night,2.452,2.457,3.097,3.02,0.041
+ea5f6eb4ed,best,day,3.75,3.694,4.069,4.103,0.045
+c5be75e6e7,worst,night,3.079,2.025,4.0,2.762,1.146
+3800ee4f70,worst,night,3.677,2.333,4.156,2.999,1.251
+dff56d4d28,worst,night,3.0,1.905,4.0,2.498,1.299
