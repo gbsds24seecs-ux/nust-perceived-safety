@@ -16,6 +16,12 @@ so their predicted women-men gap is 0 by construction: that is the point of comp
   A2  C3 with soft-label cross-entropy instead of squared EMD
   A3  C3 with fully independent per-group networks (no sharing)
   A4  C3 on DINOv2 embeddings (chosen by the harness, not here)
+  A5  C3 with the last CLIP transformer block, final norm and projection fine-tuned
+      (Amendment 5): the head is first trained on the frozen embedding exactly as C3, then
+      block and head are trained together for a few epochs at a small learning rate
+  A6  C3 trained on its training images plus 10 augmented copies of each (Amendment 2)
+  F1  C3 anchored on the training-fold day/night distribution of each group (C0): the
+      network learns only a residual on the anchor's log-probabilities (Amendment 5)
 """
 from dataclasses import dataclass, field
 
@@ -28,6 +34,11 @@ from src.losses import expected_rating, mse_mean_loss, soft_ce_loss, sq_emd_loss
 
 GROUPS = ["women", "men"]
 R = np.arange(1, 6)
+
+# Auxiliary inputs keyed by image id, loaded by the harness when a configuration needs them:
+#   AUX["aug"]    = (ids, X) augmented CLIP embeddings of development images (A6)
+#   AUX["tokens"] = (ids, T) CLIP tokens before the last transformer block (A5)
+AUX = {}
 
 
 @dataclass
@@ -196,6 +207,132 @@ class A1NoGroup(_Torch):
         return Pred({g: m for g in GROUPS}, {g: p.numpy() for g in GROUPS})
 
 
+class A6Augmented(C3GroupResidual):
+    """C3 plus training-only augmentation. Copies inherit their original's targets; they are
+    added only to the training set, never to validation or test predictions."""
+    name = "A6"
+
+    def fit(self, d, seed=0, **hp):
+        ids, Xa = AUX["aug"]
+        rows = [np.where(ids == i)[0] for i in d.ids]
+        src = np.concatenate([np.full(len(r), n) for n, r in enumerate(rows)])
+        if len(src) == 0:
+            raise RuntimeError("A6 found no augmented copies for its training images")
+        big = d.subset(np.concatenate([np.arange(len(d.ids)), src]))
+        big.X = np.concatenate([d.X, Xa[np.concatenate(rows)]])
+        return super().fit(big, seed=seed, **hp)
+
+
+class _AnchoredNet(nn.Module):
+    """F1: logits_g = log(anchor_g) + shared(h) + residual_g(h), shared head zero-initialised,
+    so training starts exactly at C0 and the network can only move away from it."""
+
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        nn.init.zeros_(base.shared.weight); nn.init.zeros_(base.shared.bias)
+        self.anchor = None                      # dict group -> (N, 5) log-probabilities
+
+    def forward(self, X):
+        out = self.base(X)
+        return {g: self.anchor[g] + out[g] for g in GROUPS}
+
+
+class F1Anchored(C3GroupResidual):
+    name = "F1"
+
+    def build(self, d_in):
+        super().build(d_in)
+        self.net = _AnchoredNet(self.net)
+        self.net.resid = self.net.base.resid     # the lambda penalty reaches the residual heads
+
+    def _anchor(self, night):
+        return {g: torch.tensor(np.log(np.stack([self.tab[g, int(n)] for n in night]) + 1e-4),
+                                dtype=torch.float32) for g in GROUPS}
+
+    def fit(self, d, seed=0, **hp):
+        self.tab = {}
+        for g in GROUPS:
+            for n in (0, 1):
+                m = d.valid[g] & (d.night == n)
+                self.tab[g, n] = np.nanmean(d.P[g][m], 0)
+        self._train_anchor = self._anchor(d.night)
+        return super().fit(d, seed=seed, **hp)
+
+    def loss(self, X, tgt, msk, mean):
+        self.net.anchor = self._train_anchor
+        return super().loss(X, tgt, msk, mean)
+
+    @torch.no_grad()
+    def predict(self, d):
+        self.net.anchor = self._anchor(d.night)
+        return self.forward_pred(self._prep(d.X))
+
+
+class _FineTuneNet(nn.Module):
+    """Last CLIP block + final norm + projection, then the C3 head on the standardised,
+    L2-normalised embedding (the same input C3 sees when nothing is fine-tuned)."""
+
+    def __init__(self, block, ln_post, proj, head, mu, sd, pool):
+        super().__init__()
+        self.block, self.ln_post, self.proj, self.head = block, ln_post, proj, head
+        self.register_buffer("mu", torch.tensor(mu, dtype=torch.float32))
+        self.register_buffer("sd", torch.tensor(sd, dtype=torch.float32))
+        self.pool = pool
+
+    def embed(self, T):
+        x = self.block(T)
+        pooled = self.ln_post(self.pool(x))
+        f = pooled @ self.proj
+        f = f / f.norm(dim=-1, keepdim=True)
+        return (f - self.mu) / self.sd
+
+    def forward(self, T):
+        return self.head(self.embed(T))
+
+
+class A5FineTune(C3GroupResidual):
+    name = "A5"
+    ft_epochs, ft_batch, ft_lr_block, ft_lr_head = 8, 32, 1e-5, 1e-3
+
+    def _tokens(self, ids):
+        tid, T = AUX["tokens"]
+        pos = {k: i for i, k in enumerate(tid)}
+        return torch.tensor(T[[pos[i] for i in ids]].astype(np.float32))
+
+    def fit(self, d, seed=0, **hp):
+        import copy
+        import open_clip
+        super().fit(d, seed=seed, **hp)                     # stage 1: C3 head on frozen CLIP
+        if not hasattr(A5FineTune, "_clip"):
+            A5FineTune._clip = open_clip.create_model_and_transforms("ViT-B-32-quickgelu", pretrained="openai")[0].visual.eval()
+        v = A5FineTune._clip
+        assert v.attn_pool is None and not v.final_ln_after_pool
+        self.ft = _FineTuneNet(copy.deepcopy(v.transformer.resblocks[-1]), copy.deepcopy(v.ln_post),
+                               nn.Parameter(v.proj.detach().clone()), self.net, self.mu, self.sd,
+                               lambda x: x[:, 0])
+        T = self._tokens(d.ids)
+        tgt = {g: torch.tensor(np.nan_to_num(d.P[g]), dtype=torch.float32) for g in GROUPS}
+        msk = {g: torch.tensor(d.valid[g], dtype=torch.float32) for g in GROUPS}
+        enc = list(self.ft.block.parameters()) + list(self.ft.ln_post.parameters()) + [self.ft.proj]
+        opt = torch.optim.AdamW([{"params": enc, "lr": self.ft_lr_block},
+                                 {"params": self.net.parameters(), "lr": self.ft_lr_head}], weight_decay=self.wd)
+        g_ = torch.Generator().manual_seed(seed)
+        self.ft.train()
+        for _ in range(self.ft_epochs):                     # stage 2: block and head together
+            for b in torch.randperm(len(T), generator=g_).split(self.ft_batch):
+                opt.zero_grad()
+                L = self.loss(self.ft.embed(T[b]), {g: tgt[g][b] for g in GROUPS},
+                              {g: msk[g][b] for g in GROUPS}, None)
+                L.backward(); opt.step()
+        self.ft.eval()
+        return self
+
+    @torch.no_grad()
+    def predict(self, d):
+        return self.forward_pred(self.ft.embed(self._tokens(d.ids)))
+
+
 def make(config: str):
     """Config name -> (model factory, embedding key, tunable hyper-parameter grid)."""
     lam_grid = [0.0, 0.001, 0.01, 0.1, 1.0]
@@ -208,6 +345,9 @@ def make(config: str):
         "A2": (lambda: _named(C3GroupResidual(), "A2", loss_fn="ce"), "clip", {"lam": lam_grid}),
         "A3": (lambda: _named(C3GroupResidual(), "A3", independent=True), "clip", {}),
         "A4": (lambda: _named(C3GroupResidual(), "A4"), "dino", {"lam": lam_grid}),
+        "A5": (A5FineTune, "clip", {"lam": lam_grid}),
+        "A6": (A6Augmented, "clip", {"lam": lam_grid}),
+        "F1": (F1Anchored, "clip", {"lam": lam_grid}),
     }
     return table[config]
 

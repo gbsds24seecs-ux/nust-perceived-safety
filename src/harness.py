@@ -225,6 +225,15 @@ def run(data_dir: Path, configs, out: Path, n_boot=2000, seeds=SEEDS, do_lozo=Tr
         for k, v in datasets.items():
             assert d_split["test_zone"] not in set(np.unique(v.zone)), \
                 f"test zone {d_split['test_zone']} reached the {k} data in dev-only mode"
+    from src import models as M
+    if "A6" in configs:
+        z = np.load(find(data_dir, "emb_clip_b32_aug.npz", "embeddings/emb_clip_b32_aug.npz"))
+        assert not (set(z["ids"]) & set(man.image_id[man.zone == d_split["test_zone"]])), \
+            "augmented copies exist for test-zone images"
+        M.AUX["aug"] = (z["ids"], z["X"])
+    if "A5" in configs:
+        z = np.load(find(data_dir, "clip_b32_tokens_pre_last.npz", "embeddings/clip_b32_tokens_pre_last.npz"))
+        M.AUX["tokens"] = (z["ids"], z["T"])
     test_mask = {k: v.zone == d_split["test_zone"] for k, v in datasets.items()}
     report = {"mode": "dev_only" if dev_only else "test", "test_zone": d_split["test_zone"],
               "test_zone_evaluated": not dev_only, "manifest_hash": d_split["manifest_hash"],
@@ -261,7 +270,10 @@ def run(data_dir: Path, configs, out: Path, n_boot=2000, seeds=SEEDS, do_lozo=Tr
     comparisons = {}
     for a, b, why in [("C3", "C2", "H2 group-aware vs single score"), ("C3", "A1", "H2 group conditioning (same loss)"),
                       ("C3", "A2", "H3 sqEMD vs cross-entropy"), ("C3", "A3", "partial pooling vs independent heads"),
-                      ("C3", "A4", "CLIP vs DINOv2"), ("C3", "C0", "vs day/night mean"), ("C3", "C1", "vs brightness")]:
+                      ("C3", "A4", "CLIP vs DINOv2"), ("C3", "A5", "frozen vs fine-tuned last block"),
+                      ("C3", "A6", "no augmentation vs augmentation"), ("F1", "C3", "F1 fix vs C3 (adoption rule)"),
+                      ("F1", "C0", "F1 vs day/night mean"),
+                      ("C3", "C0", "vs day/night mean"), ("C3", "C1", "vs brightness")]:
         if a in boots and b in boots:
             res = {}
             for k in boots[a].columns:
