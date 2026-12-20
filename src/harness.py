@@ -148,6 +148,8 @@ def oof_predict(config, data, d_split, hp, seeds, ckpt_dir=None):
     from src.models import Pred
     factory, *_ = make(config)
     use_seeds = list(seeds) if (factory().kind != "mean" or config == "C2") else [0]
+    if config == "A5":
+        use_seeds = use_seeds[:3]                  # Amendment 5: fine-tuning uses 3 seeds
     man = pd.DataFrame({"image_id": data.ids, "zone": data.zone, "location_id": data.loc})
     pos = {i: n for n, i in enumerate(data.ids)}
     N = len(data.ids)
@@ -250,7 +252,9 @@ def run(data_dir: Path, configs, out: Path, n_boot=2000, seeds=SEEDS, do_lozo=Tr
             dev = data.subset(np.where(~test_mask[ek])[0])
             hp = tune(c, dev, d_split, report["tuning"])
             te = data.subset(np.where(test_mask[ek])[0])
-            ps = [factory().fit(dev, seed=s, **hp).predict(te) for s in (seeds if factory().kind != "mean" or c == "C2" else [0])]
+            run_seeds = (seeds if factory().kind != "mean" or c == "C2" else [0])
+            run_seeds = run_seeds[:3] if c == "A5" else run_seeds
+            ps = [factory().fit(dev, seed=s, **hp).predict(te) for s in run_seeds]
             seed_metrics[c] = pd.DataFrame([metrics(p, te) for p in ps])
             preds[c] = avg_preds(ps)
             if do_lozo:
