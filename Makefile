@@ -44,3 +44,4 @@ reproduce-final:
 	$(PY) -m src.zone_summary --data $(DATA) --config C3
 	$(PY) -m src.demo_selection --data $(DATA) --config C3
 	$(PY) -m src.final_figures
+	$(PY) -m src.verify_final --data $(DATA)
