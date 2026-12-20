@@ -42,7 +42,7 @@ def rater_targets(ratings, ids, frac, rng):
     """Per-image distributions from a random share of each image's raters."""
     P, valid, mean = {}, {}, {}
     sub = ratings[ratings.image_id.isin(set(ids))]
-    keep = sub.groupby("image_id", group_keys=False).apply(lambda x: x.sample(frac=frac, random_state=int(rng.integers(1 << 31))))
+    keep = sub.groupby("image_id").sample(frac=frac, random_state=int(rng.integers(1 << 31)))
     thr = math.ceil(10 * frac)
     for g, gname in (("women", "woman"), ("men", "man")):
         cnt = (keep[keep.gender == gname].groupby(["image_id", "rating"]).size().unstack(fill_value=0)
