@@ -1,74 +1,67 @@
 # Do women and men read the same campus differently?
 
-Predicting women's and men's **perceived safety** of NUST campus locations from photographs, with a group-conditional ordinal model.
+What campus photographs add to women's and men's **perceived-safety ratings** of NUST locations beyond time of day, studied with a group-conditional ordinal model.
 
-CS 419 Deep Learning, semester project (DL-11), NUST SEECS. This repository is the **Part I interim submission**, dated 15 December 2026.
-
-> **Preliminary.** Every number here comes from the five development zones. The test zone (Z4) was declared before any rating existed, and **no Z4 rating has been loaded, scored or plotted**. Its *embeddings* are read in one place only — the cross-split near-duplicate check — which yields no score.
+CS 419 Deep Learning, semester project (DL-11), NUST SEECS. This repository is the **Part II final submission** (tag `v1.0-final`). The Part I interim is tagged `v0.1-interim`.
 
 ---
 
 ## What this is
 
-Perceived safety decides where people actually walk, and it is not the same for everyone. Existing datasets (Place Pulse and successors) are Western and East Asian street imagery rated for a **single pooled** safety score — which makes the group question unanswerable by construction.
+We took **612 photographs of 594 campus locations** by day and night and ran our own survey: **601 students (336 women, 265 men), 35,976 ratings** on a 1–5 scale. The proposed model (C3) takes a frozen CLIP embedding through a shared trunk, then a **shared 5-way head plus a zero-initialised residual head per group**, trained with a **squared earth-mover's distance** on the rating distribution and a penalty on the group residuals (partial pooling). Splits are zone-disjoint, and zone **Z4 was sealed** until a single final evaluation.
 
-So we built our own: **612 photographs of 594 campus locations**, day and night, rated 1–5 for perceived safety by **601 students (336 women, 265 men)** in a survey we ran ourselves — **35,976 ratings**, a median of 32 from women and 26 from men per image.
+## Headline results
 
-The model takes a frozen CLIP embedding through a shared trunk, then a **shared 5-way head plus a per-group residual head** initialised at zero, trained with a **squared earth-mover's distance** loss on the rating distribution and a penalty that pulls the group residuals toward each other (partial pooling). Splits are **zone-disjoint**, so no location and no near-identical view can straddle them.
+- **Men rate the same places about 0.59 points higher, and the gap widens at night.** This holds on the development zones and again on the unseen zone Z4 (night minus day +0.20 [0.09, 0.31]). Centring each rater on their own mean removes the overall gap but not the night widening.
+- **A four-number day/night baseline (C0) beats every image model**, on development and on Z4. C3 is significantly worse than C0 on EMD on Z4.
+- **Why:** the models mostly read darkness. Darkening a photo lowers C3's prediction by about 0.2 points (0.27 for daytime photos), and within day or within night the image models rank photos barely above chance. Daytime failures are empty, isolated spots that raters find unsafe.
+- **What helped:** training-only augmentation (A6) lowered EMD against C3 on development and **again on Z4** (−0.050 women, −0.068 men), and made the model less sensitive to every perturbation. Fine-tuning the last CLIP block (A5) helped a little. The pre-declared fix F1 was a null result, so C3 stays the frozen final model.
+- **The per-photo gap is near the measurement floor** (noise ceiling 0.31 development, 0.41 Z4).
 
-## Headline preliminary results
+Full write-up: [`reports/final_report.md`](reports/final_report.md) (PDF alongside). Tables: [`results/final_dev/results.md`](results/final_dev/results.md), [`results/final_test/results.md`](results/final_test/results.md). Failure analysis: [`results/final_dev/failure/failure_analysis.md`](results/final_dev/failure/failure_analysis.md).
 
-**The group difference is real and sizeable.** Men rate the same place **+0.594 points higher** on the 1–5 scale (95% CI +0.567 to +0.622), and the gap is wider at night than by day (+0.087, CI +0.033 to +0.140). Our first hypothesis holds.
-
-**But almost nothing about that gap is predictable per image.** Split-half reliability gives a noise ceiling of 0.96 for women's mean ratings and 0.93 for men's — yet only **0.31 for the women-minus-men gap**. Two halves of our own raters barely agree on which places have the bigger gap, so no model trained on these targets could do much better. The CLIP-based models predict it at zero or below; only the day/night baselines carry weak signal, and far under the ceiling. We report that rather than dressing it up.
-
-**And the frozen CLIP features do not earn their place.** Within a held-out zone, a single binary day/night indicator ranks locations better (Spearman 0.66 for women) than the 512-dimensional CLIP model (0.48), and the day/night-mean baseline C0 beats the proposed model on MAE and EMD. We checked this was not a training bug by re-running the comparison as ridge regression — a different model class — and got the same answer. At 594 locations the features, not the head, are the binding constraint.
-
-Full tables, intervals and figures: [`results/interim/results.md`](results/interim/results.md). The written discussion: [`reports/interim_report.pdf`](reports/interim_report.pdf).
-
-## Reproducing
+## Running
 
 ```bash
 pip install -r requirements.txt
-make test                 # 15 tests, ~1 minute
-make reproduce-interim    # rebuilds results/interim from data/ alone, ~5 minutes
+git config core.hooksPath .githooks   # once per clone: only the two team identities can commit
+make test                              # 23 tests, under a minute
+python -m app.app                      # prototype at http://127.0.0.1:7860
+make reproduce-final                   # rebuilds every final number from data/ (about 1 hour on 4 CPU cores)
+make reproduce-interim                 # rebuilds the Part I numbers
 ```
 
-`make reproduce-interim` needs **no network, no Google Drive and no original photographs** — only the frozen embeddings, the anonymised ratings and the frozen splits in `data/`. `make embeddings` re-extracts the embeddings from the published images, and does need network access.
+The prototype downloads the CLIP weights from Hugging Face on first run. `make reproduce-final` needs the A5 token cache, which `python -m src.part2_embed --images <survey>/images --manifest <survey>/manifest.json --what tokens` builds from the public survey images.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `DATASHEET.md` | how the dataset was collected, curated and annotated; what is deliberately not stored; limitations |
-| `PREREGISTRATION.md` | the original pre-registration and amendments 1–4 |
-| `DECISIONS.md` | every non-trivial decision, with the alternatives and the reason |
-| `AI_USE.md` | disclosure of AI assistance, as required by the handout |
-| `src/` | intake, zone assignment, survey parsing and exclusions, splits, losses, models, training harness, release builder, verification, figures |
-| `tests/` | 15 tests, including the squared-EMD identity against a brute-force transport LP and a leakage spy for the sealed zone |
-| `survey/` | the survey site as it was served (no images) |
-| `data/` | public manifest, frozen splits + hash, anonymised ratings, per-image targets, frozen CLIP embeddings |
-| `results/interim/` | all generated results, figures and per-seed checkpoints — see its own README |
-| `reports/` | the interim report, source and PDF |
+| `DATASHEET.md` | how the dataset was collected, curated and annotated; what is not released; limitations |
+| `PREREGISTRATION.md` | pre-registration and Amendments 1–5 (5 written before any Part II result) |
+| `DECISIONS.md` | every non-trivial decision with alternatives and reasons |
+| `AI_USE.md` | disclosure of AI assistance |
+| `src/` | data pipeline, splits, losses, models (C0–C3, A1–A6, F1), harness, failure and robustness analysis, learning curves, verification |
+| `app/` | the Gradio prototype |
+| `tests/` | 23 tests, including the EMD identity against a transport LP, the sealed-zone spy, F1 starting at C0, and prototype checks |
+| `data/` | public manifest, frozen splits + hash, anonymised ratings, targets, embeddings |
+| `results/final_dev/` | development-zone results, failure analysis, learning curves, sensitivity, checkpoints |
+| `results/final_model/` | the frozen final model bundle, its hash record, zone summaries, demo set, latency |
+| `results/final_test/` | the single Z4 evaluation and the final verification |
+| `results/interim/` | Part I results, unchanged |
+| `reports/` | final report, slides, figures, interim report |
 
-The 612 survey images live in the public survey repository, [`gbsds24seecs-ux/nust-safety-survey`](https://github.com/gbsds24seecs-ux/nust-safety-survey), and are also packaged as a Drive zip with the public manifest.
+The 612 survey images are in the public repository [`gbsds24seecs-ux/nust-safety-survey`](https://github.com/gbsds24seecs-ux/nust-safety-survey).
 
 ## The split is frozen, and you can check it
 
-Test zone **Z4** was chosen on 12 December at 13:55 from zone counts alone, when no rating existed, and recorded in Amendment 3 before the survey went live at 15:05 that day. The machine-readable declaration was generated on 14 December at 12:19:36 PKT and uploaded to Drive at 12:20, so its timestamp is witnessed outside a repository we control.
-
-`data/manifest_public.csv` hashes to exactly the value recorded in `data/splits.json`, so the declaration verifies against the published data:
+Z4 was chosen on 12 December from zone counts alone, before any rating existed, and declared in a file uploaded to Drive on 14 December. The final model was frozen and its hash saved to Drive on 20 December at 12:15 UTC, before the single Z4 run.
 
 ```bash
-python3 -c "import pandas as pd, json; from src import splits as S; \
-print(S.manifest_hash(pd.read_csv('data/manifest_public.csv')), \
-      json.load(open('data/splits.json'))['manifest_hash'])"
-# a975fb2a612c719f a975fb2a612c719f
 sha256sum -c data/splits.sha256
+python -m src.verify_final      # 69 independent checks, including that nothing changed after the freeze
 ```
-
-Dev-only mode is enforced in code rather than by discipline: the harness drops the test zone when it reads the manifest and asserts it never arrives, and a test replaces the data class with a spy that fails if a single test-zone image id is built or written during a development run.
 
 ## Authors
 
-Team DL-11, BS Data Science 2024, NUST SEECS. Both authors can explain and modify any part of this work.
+Team DL-11, BS Data Science 2024, NUST SEECS: Gulwarina Muska Saleem (520047) and Fatima Nisar (504590). Both authors can explain and modify any part of this work.
