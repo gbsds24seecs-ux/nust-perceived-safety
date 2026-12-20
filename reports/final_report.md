@@ -146,6 +146,8 @@ Noise ceilings on Z4: 0.962 (women), 0.935 (men), 0.405 (gap).
 | F1 − C3 | **+0.014** [+0.00, +0.03] | +0.006 [−0.01, +0.02] |
 | C3 − A2 | −0.017 [−0.04, +0.00] | **−0.030** [−0.05, −0.01] |
 
+![EMD and Spearman with 95% location-bootstrap intervals, development zones (top) and the single Z4 run (bottom). The dotted line marks C0's EMD for women.](figures/fig_models.png)
+
 What replicated on unseen data: **H1** (Z4 alone: gap +0.588 [+0.530, +0.646], night − day +0.199 [+0.092, +0.307]); C0 is still the best model and C3 is significantly worse than it; **augmentation (A6) and fine-tuning (A5) still improve C3** on EMD for both groups; F1 still does not help. What did not replicate cleanly: H3 holds only for men on Z4, and partial pooling's EMD advantage over A3 holds only for men. We report these as observed. After this single run nothing was changed; any further analysis on Z4 is exploratory.
 
 ### 6.1 Is the limit the features or the data? (RQ7)
