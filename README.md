@@ -58,7 +58,7 @@ The 612 survey images are in the public repository [`gbsds24seecs-ux/nust-safety
 Z4 was chosen on 12 December from zone counts alone, before any rating existed, and declared in a file uploaded to Drive on 14 December. The final model was frozen and its hash saved to Drive on 20 December at 12:15 UTC, before the single Z4 run.
 
 ```bash
-sha256sum -c data/splits.sha256
+(cd data && sha256sum -c splits.sha256)
 python -m src.verify_final      # 69 independent checks, including that nothing changed after the freeze
 ```
 

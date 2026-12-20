@@ -1,62 +1,47 @@
-# CS 419 — Part I interim submission
+# CS 419 Deep Learning — Part II final submission
 
-**Team DL-11 · BS Data Science 2024, NUST SEECS · 15 December 2026**
+**Team DL-11 · BS Data Science 2024, NUST SEECS**
+520047 Gulwarina Muska Saleem · 504590 Fatima Nisar
 
-Project: predicting women's and men's perceived safety of NUST campus locations from photographs.
+**Project:** what campus photographs add to women's and men's perceived-safety ratings of NUST locations beyond time of day.
+
+**Repository:** <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final` at the state in this folder (private; access on request).
 
 ---
 
-## What to read, in order
+## Where each required item is
 
-| # | File | Why |
+| Handout §7 (Part II) requires | Folder | File |
 |---|---|---|
-| 1 | `reports/interim_report.pdf` | the progress report (10 pages). Start here. |
-| 2 | `DATASHEET.md` | how the dataset was made — the 20-mark item |
-| 3 | `README.md` | what the project is, headline results, how to reproduce |
-| 4 | `results/interim/results.md` | the generated result tables with intervals |
-| 5 | `results/interim/verification.md` | eleven independent recomputations of the headline numbers |
-| 6 | `DECISIONS.md` | every non-trivial decision, with alternatives and reasons |
-| 7 | `PREREGISTRATION.md` | the pre-registration and amendments 1–4 |
-| 8 | `src/losses.py`, `src/models.py`, `src/harness.py` | the loss, the model, the training and evaluation protocol |
-| 9 | `AI_USE.md` | disclosure of AI assistance (handout §8) |
+| Complete report | `1_report/` | `final_report.pdf` (source `final_report.md`), `slides.pdf` |
+| Final comparative results | `4_results/` | `final_dev/results.md` (development), `final_test/results.md` (sealed zone, single run) |
+| At least three controlled ablations | `4_results/final_dev/` | A1–A6, each changing one thing; F1 fix; L1 learning curves |
+| Failure and robustness analysis | `4_results/final_dev/failure/` | `failure_analysis.md`, `failure_tags.md`, `robustness.csv`, calibration plots |
+| Improvements | `1_report/` §7.5 | F1 (null, pre-declared rule) and A6 (replicated on Z4) |
+| Working prototype | `6_prototype/` | Gradio app; latency, demo set and unfamiliar-input results in `4_results/final_model/` |
+| Interim feedback and dataset changes | `1_report/` last section; `5_project_record/PREREGISTRATION.md` Amendment 5 | |
+| Report, dataset docs, code, configurations, results, checkpoints (§8) | all folders | `2_dataset/DATASHEET.md`, `code/`, `4_results/*/checkpoints`, `4_results/final_model/bundle.pt` |
+| AI assistance disclosed (§8) | `5_project_record/` | `AI_USE.md`, report §12 |
 
-## Where each handout requirement is met
+## Suggested reading order
 
-| Requirement (handout §4, Part I) | Where |
-|---|---|
-| Concise progress report | `reports/interim_report.pdf` |
-| Curated dataset and documentation | `data/`, `DATASHEET.md` |
-| Frozen evaluation splits | `data/splits.json`, `data/splits.sha256`, report §4 |
-| Proposed architecture and loss function | report §5, `src/models.py`, `src/losses.py` |
-| Baseline code | `src/`, `tests/`, `make test` |
-| Preliminary results | `results/interim/`, report §6 |
-| Planned ablations | report §7 |
-| Configurations, results, checkpoints (§8) | `results/interim/report.json`, `results/interim/`, `results/interim/checkpoints/` (25 files) |
-| AI assistance disclosed and verified (§8) | `AI_USE.md`, report §10, `results/interim/verification.md` |
+1. `1_report/final_report.pdf`
+2. `4_results/final_test/results.md` — the single sealed-zone evaluation
+3. `4_results/final_dev/failure/failure_analysis.md` — where and why the models fail
+4. `5_project_record/PREREGISTRATION.md` — Amendment 5, written before any Part II result
+5. `4_results/final_test/verification_final.md` — 69 independent recomputations
 
 ## Reproducing
 
 ```bash
+cd code
 pip install -r requirements.txt
-make test                 # 15 tests, about 1 minute
-make reproduce-interim    # rebuilds results/interim from data/ alone, about 5 minutes
+make test              # 23 tests
+python -m src.verify_final
+make reproduce-final   # about 1 hour on 4 CPU cores
+python -m app.app      # the prototype
 ```
 
-`make reproduce-interim` needs no network, no Google Drive and no original photographs.
+## The sealed test zone
 
-## The 612 survey images
-
-The images are **not** in this zip, to keep it small. They are published at
-<https://github.com/gbsds24seecs-ux/nust-safety-survey> (folder `images/`, with `manifest.json`),
-which is the same repository that served them to raters, and are also packaged as a Drive zip
-alongside this submission.
-
-## Headline findings, in three lines
-
-1. **Men rate the same campus locations +0.594 points higher than women** (95% CI +0.567 to +0.622) on a 1–5 scale, and the gap is wider at night (+0.087, CI +0.033 to +0.140). H1 holds.
-2. **The per-image gap is near the measurement floor.** Split-half reliability gives a noise ceiling of 0.96 for women's means and 0.93 for men's, but only **0.31 for the gap**. No model could do much better than that, and ours do not.
-3. **Frozen CLIP does not earn its place at this sample size.** Within a held-out zone, a single day/night indicator ranks locations better (0.66) than the 512-d CLIP model (0.48), and the day/night-mean baseline beats the proposed model on MAE and EMD. We confirmed this is not a training bug by reproducing it with ridge regression.
-
-## A note on honesty
-
-The test zone (Z4) was declared on 12 December from zone counts alone, before any rating existed, and is sealed: no Z4 rating has been loaded, scored or plotted for this submission, and a test in the suite fails if one ever is. Where our own results are unflattering — CLIP underperforming a one-bit baseline, H2 failing half its criterion against A1 — the report says so. `PREREGISTRATION.md` Amendment 4 records every change made after the original pre-registration, including one deviation we could have left unmentioned.
+Z4 was chosen on 12 December from zone counts alone, before any rating existed, and declared in a file uploaded to Drive on 14 December. On 20 December the final model (C3) was frozen and `frozen.json`, with the bundle and input hashes, was uploaded to Drive at 12:15 UTC. The Z4 evaluation ran once afterwards. `src/verify_final.py` checks that the bundle, the development predictions and the split file are byte-identical to the frozen record.
