@@ -14,3 +14,7 @@ id_salt.txt
 name_mapping*.csv
 photo_meta*.csv
 sheet_export*.csv
+
+# generated thumbnails and blank tagging workbooks (shared via Drive, not the repo)
+results/final_dev/failure_review/_thumbs/
+results/final_dev/failure_review/*.xlsx

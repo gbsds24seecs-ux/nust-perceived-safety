@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuses a commit unless both author and committer are one of the two team identities.
+# Enable once per clone:  git config core.hooksPath .githooks
+ok() {
+  case "$1" in
+    "Fatima Nisar <125015992+Fatimatic@users.noreply.github.com>") return 0 ;;
+    "gbsds24seecs-ux <gsaleem.bsds24seecs@seecs.edu.pk>") return 0 ;;
+  esac
+  return 1
+}
+a=$(git var GIT_AUTHOR_IDENT | sed 's/ [0-9]* [-+][0-9]*$//')
+c=$(git var GIT_COMMITTER_IDENT | sed 's/ [0-9]* [-+][0-9]*$//')
+if ! ok "$a" || ! ok "$c"; then
+  echo "commit refused: author '$a' / committer '$c' is not a team identity." >&2
+  echo "Set it with: git config user.name ... && git config user.email ..." >&2
+  exit 1
+fi
