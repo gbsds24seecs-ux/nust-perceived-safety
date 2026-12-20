@@ -1,0 +1,9 @@
+tag,n_Fatima,n_Gulwarina,n_both,n_either,agreement,kappa
+low_illumination,34,21,21,34,0.74,0.508320726172466
+harsh_backlighting,4,6,4,6,0.96,0.7787610619469024
+occlusion,5,1,0,6,0.88,-0.03448275862068969
+visual_clutter,3,8,2,9,0.86,0.3027888446215138
+sparse_isolated,17,13,1,29,0.44,-0.3232514177693761
+ambiguous_context,1,12,0,13,0.74,-0.03833865814696508
+camera_artefact_blur,9,7,3,13,0.8,0.25816023738872407
+cue_mismatch,0,14,0,14,0.72,0.0

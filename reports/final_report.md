@@ -207,7 +207,22 @@ The daytime failures look different. The worst daytime errors are photos the mod
 
 ### 7.4 Worst-50 review
 
-<<TAGS>>
+We each tagged the 50 development images with the largest C3 error independently, against the fixed list in Amendment 5 (`results/final_dev/failure/failure_tags.md`). Agreement splits cleanly into two kinds of tag:
+
+| tag | Fatima | Gulwarina | both | Cohen's kappa |
+|---|---|---|---|---|
+| harsh backlighting | 4 | 6 | 4 | **0.78** |
+| low illumination | 34 | 21 | 21 | **0.51** |
+| visual clutter | 3 | 8 | 2 | 0.30 |
+| camera artefact / blur | 9 | 7 | 3 | 0.26 |
+| sparse / isolated | 17 | 13 | 1 | −0.32 |
+| occlusion | 5 | 1 | 0 | −0.03 |
+| ambiguous context | 1 | 12 | 0 | −0.04 |
+| cue mismatch | 0 | 14 | 0 | 0.00 |
+
+**Physical tags are reliable; interpretive tags are not.** Lighting tags reach moderate-to-substantial agreement, and the image measurements match them: luminance separates "low illumination" from the rest with AUC 0.94, sharpness separates the (few) agreed blur cases with AUC 0.94. The interpretive tags — isolation, ambiguity, cue mismatch — show no agreement at all: two people from the same campus, looking at the same photos, did not agree on which scenes looked isolated or misleading. We did not hold a reconciliation discussion; a tag counts only where both of us marked it, and every disagreement is listed in `tag_disagreements.csv`.
+
+This is a finding, not just a weakness. It mirrors the survey: per-image *mean* ratings are reliable (ceilings above 0.93), but the subtler per-image quantity, the women–men gap, is not (0.31). The agreed tags confirm root cause 1 (21 of 50 worst errors are agreed low-illumination night photos, all at night). Root cause 2 (daytime isolation) rests on the error strata and the luminance test in §7.3, not on the tags, because the isolation tag itself was not reproducible between us.
 
 ### 7.5 Improvement, experimentally validated
 
