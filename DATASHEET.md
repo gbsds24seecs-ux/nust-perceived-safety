@@ -1,4 +1,4 @@
-# Datasheet — NUST Perceived Safety (v1, interim release)
+# Datasheet — NUST Perceived Safety (v2, final release)
 
 **Manifest version** `bd6187bb70f4` · **manifest hash** `a975fb2a612c719f` · **612 photographs, 594 locations, 35,976 ratings from 601 raters**
 
@@ -236,10 +236,17 @@ Released in the project repository under `data/`:
 | `splits.json`, `splits.sha256` | the frozen split declaration and its hash |
 | `ratings_long.csv` | one row per rating: salted rater pseudonym, gender, image id, rating |
 | `targets.csv` | per image and group: counts 1–5, n, mean, sd, distribution, validity flag |
-| `embeddings/*.npz` | frozen CLIP image embeddings, keyed by image id (DINOv2 was deferred with ablation A4) |
+| `embeddings/emb_clip_b32.npz` | frozen CLIP ViT-B/32 (quickgelu, OpenAI weights) embeddings, keyed by image id |
+| `embeddings/emb_dinov2.npz` | DINOv2 ViT-B/14 (`facebook/dinov2-base`) CLS embeddings, same padding (ablation A4) |
+| `embeddings/emb_clip_b32_aug.npz` | 10 augmented CLIP copies per development image (ablation A6; flip, crop/zoom 80-100%, rotation up to 5 degrees) |
+| `embeddings/emb_clip_b32_robust.npz` | darker, brighter, blurred and JPEG-20 CLIP copies of development images (robustness diagnostic only) |
+
+The CLIP token cache used by ablation A5 (`clip_b32_tokens_pre_last.npz`, about 45 MB) is not committed; `python -m src.part2_embed --what tokens` rebuilds it from the public images.
 
 The 612 images themselves stay in the public survey repository, which the README links to, and are additionally packaged as a single Drive zip with the public manifest.
 
-**Status.** This is the interim release. The test zone's ratings are present in `ratings_long.csv` and `targets.csv` — they were collected in the same sweep and withholding them would make the release incoherent — but no test-zone number appears in any result, table or figure in this submission, and the code's dev-only mode enforces that.
+**Status.** This is the final release. The photographs, ratings, targets, manifest and split are unchanged since the interim (manifest hash `a975fb2a612c719f`, splits sha256 `99b903fe...8643b3e`); only derived embeddings were added. The test zone Z4 was evaluated once, on 20 December 2026, after the final model was frozen; its results are in `results/final_test/`.
+
+**A check made in Part II.** Some daytime photos have low observed ratings (near 2). We confirmed this is not a data fault: the survey scale reads 1 = very unsafe, 5 = very safe; day photos average higher than night photos (3.49 vs 2.37 for women, development zones); brightness correlates with the mean rating at r = 0.71; and the survey records the id from the same manifest entry as the photo shown. These photos are mostly empty, tree-covered, isolated spots in one part of Z5, each rated by 30-44 people.
 
 **Maintenance.** The dataset is frozen. If an error is found, the fix will be recorded as a dated amendment in `PREREGISTRATION.md` and in `DECISIONS.md`, with a new manifest hash, and results will be re-run rather than patched.
