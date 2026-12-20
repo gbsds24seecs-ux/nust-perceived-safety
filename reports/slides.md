@@ -67,7 +67,7 @@ C0 (four numbers) beats every image model on EMD, on development **and** on Z4.
 
 # Worst-50 review and the fix
 
-- Both of us tagged the 50 worst errors **independently**; agreement reported as Cohen's kappa
+- Both of us tagged the 50 worst errors **independently**: lighting tags agree (kappa 0.51-0.78) and match image brightness (AUC 0.94); interpretive tags (isolation, cue mismatch) do **not** agree
 - Tags tested as hypotheses on all development photos via measurable proxies (brightness, sharpness, edge density)
 - F1 targeted the darkness pattern and failed its rule; **A6** reduced sensitivity to every perturbation and replicated on Z4
 
