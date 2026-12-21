@@ -1,12 +1,12 @@
-"""Embedding files: validation, and a pixel-statistics stub encoder (T12).
+"""Embedding files: validation, and a pixel-statistics stub encoder.
 
   python -m src.embeddings check --emb data/real/emb_clip_b32.npz --manifest data/real/manifest.csv
   python -m src.embeddings stub  --site survey_site --out data/real/emb_stub.npz
 
-The real CLIP and DINOv2 embeddings come from notebooks/extract_embeddings.ipynb (Colab),
-because model weights cannot be downloaded in the build workspace. The stub encoder lets
-the whole pipeline run on the real photos before that: colour histograms plus a tiny
-downsampled grey image. It is clearly labelled STUB and is never used for reported results.
+The real CLIP and DINOv2 embeddings come from src.extract_embeddings_local and
+src.part2_embed (or notebooks/extract_embeddings.ipynb, which calls the same scripts on
+Colab). The stub encoder let the whole pipeline run on the real photos before the model
+weights were reachable from our machine: colour histograms plus a tiny downsampled grey image. It is clearly labelled STUB and is never used for reported results.
 """
 import argparse
 import json

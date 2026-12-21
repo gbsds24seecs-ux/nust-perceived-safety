@@ -1,6 +1,6 @@
-"""Extract frozen image embeddings for the 612 published survey images (T12, local run).
+"""Extract frozen image embeddings for the 612 published survey images (local run).
 
-Replaces the Colab notebook when huggingface.co is reachable from the working machine.
+The Colab notebook (notebooks/extract_embeddings.ipynb) calls this same script.
 It embeds exactly the images the raters saw: the 900-px, EXIF-free copies published in
 the public survey repo, so the model and the raters see the same pixels.
 
