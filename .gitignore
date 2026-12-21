@@ -15,8 +15,7 @@ name_mapping*.csv
 photo_meta*.csv
 sheet_export*.csv
 
-# generated thumbnails and blank tagging workbooks (shared via Drive, not the repo)
+# generated thumbnails for the tagging workbooks
 results/final_dev/failure_review/_thumbs/
-results/final_dev/failure_review/*.xlsx
 # A5 token cache (about 45 MB): rebuilt by `python -m src.part2_embed --what tokens`
 data/embeddings/clip_b32_tokens_pre_last.npz
