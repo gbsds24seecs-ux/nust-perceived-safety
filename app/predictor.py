@@ -70,10 +70,14 @@ class Predictor:
             raise ValueError("The photo is too small to rate (under 32 pixels on a side).")
         return pad_to_square(im.convert("RGB"))
 
+    @torch.no_grad()
     def embed(self, im):
+        # no_grad here, not only set_grad_enabled in __init__: that flag is per thread and
+        # Gradio calls handlers from worker threads.
         f = self.clip.encode_image(self.tf(im).unsqueeze(0))
         return (f / f.norm(dim=-1, keepdim=True)).numpy().astype(np.float32)
 
+    @torch.no_grad()
     def _mean_ratings(self, X, night: bool):
         """Expected rating per group for a batch of embeddings, averaged over the seed models."""
         n = len(X)
@@ -84,6 +88,7 @@ class Predictor:
         ps = [m.predict(d) for m in self.b["models"]]
         return {g: np.mean([p.dist[g] @ np.arange(1, 6) for p in ps], 0) for g in GROUPS}
 
+    @torch.no_grad()
     def occlusion(self, path_or_img, night: bool, grid: int = 7):
         """Occlusion sensitivity: grey out each cell of a grid x grid layout (7 x 7 = the 32-px
         patches CLIP ViT-B/32 sees) with the photo's mean colour and record how much each
@@ -105,6 +110,7 @@ class Predictor:
         maps = {g: (m[g][0] - m[g][1:]).reshape(grid, grid) for g in GROUPS}
         return {"image": im, "maps": maps, "full": {g: float(m[g][0]) for g in GROUPS}}
 
+    @torch.no_grad()
     def predict(self, path_or_img, night: bool):
         t0 = time.perf_counter()
         im = self.load_image(path_or_img)

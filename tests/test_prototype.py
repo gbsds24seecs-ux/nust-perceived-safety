@@ -105,3 +105,33 @@ def test_occlusion_map_localises_the_region_the_encoder_uses():
     full = p._mean_ratings(x, night=False)
     for g in GROUPS:
         assert np.isclose(full[g][0], r["full"][g], atol=1e-5)
+
+
+@pytest.mark.skipif(not (BUNDLE / "bundle.pt").exists(), reason="frozen bundle not built")
+def test_inference_works_from_a_worker_thread_with_grad_enabled():
+    """Gradio runs handlers in worker threads, where torch's grad mode is on by default."""
+    import threading
+    import torchvision.transforms as T
+    p = Predictor.__new__(Predictor)
+    p.b = torch.load(BUNDLE / "bundle.pt", weights_only=False)
+    lin = torch.nn.Linear(3, p.b["train_embeddings"].shape[1])
+
+    class Enc:
+        def encode_image(self, x):
+            return lin(x.mean((2, 3)))          # carries grad when grad mode is on
+    p.clip, p.tf = Enc(), T.ToTensor()
+    p.unf, p.c0 = {"k": 5, "threshold": 0.18}, None
+    out, err = {}, []
+
+    def work():
+        try:
+            torch.set_grad_enabled(True)
+            img = Image.new("RGB", (64, 48), (90, 120, 150))
+            out["p"] = p.predict(img, night=True)
+            out["o"] = p.occlusion(img, night=True)
+        except Exception as e:      # noqa: BLE001
+            err.append(e)
+    t = threading.Thread(target=work)
+    t.start(); t.join()
+    assert not err, err
+    assert out["o"]["maps"]["women"].shape == (7, 7)

@@ -260,7 +260,7 @@ We built an original dataset, a group-aware ordinal model and a sealed evaluatio
 
 ## 11. Reproducibility
 
-Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. `make test` runs 25 tests. `make reproduce-final` rebuilds the development and test results, failure analysis, learning curves, figures and prototype bundle from `data/` alone. Embeddings are shipped; `python -m src.part2_embed` re-extracts them from the public survey images. Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
+Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. `make test` runs 26 tests. `make reproduce-final` rebuilds the development and test results, failure analysis, learning curves, figures and prototype bundle from `data/` alone. Embeddings are shipped; `python -m src.part2_embed` re-extracts them from the public survey images. Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
 
 ## 12. Disclosure of AI assistance
 
