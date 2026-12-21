@@ -261,7 +261,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
     ap.add_argument("--results", default="results/final_dev")
-    ap.add_argument("--images", required=True)
+    ap.add_argument("--images", default=None,
+                    help="folder of the published survey images; if omitted, the shipped "
+                         "image_properties.csv in --out is reused")
     ap.add_argument("--out", default="results/final_dev/failure")
     ap.add_argument("--reference", default="C3")
     ap.add_argument("--robust-configs", nargs="+", default=["C3", "A6", "F1"])
@@ -301,8 +303,15 @@ def main(argv=None):
     md.append("")
 
     # 2
-    props = image_props(d.ids, Path(a.images))
-    props = props.merge(man[["image_id", "zone_estimated"]], on="image_id")
+    if a.images:
+        props = image_props(d.ids, Path(a.images))
+        props = props.merge(man[["image_id", "zone_estimated"]], on="image_id")
+    else:
+        shipped = out / "image_properties.csv"
+        if not shipped.exists():
+            raise SystemExit("pass --images <survey images folder>: no image_properties.csv to reuse")
+        props = pd.read_csv(shipped)
+        props = props.set_index("image_id").loc[d.ids].reset_index()
     props.to_csv(out / "image_properties.csv", index=False)
     df, tabs = stratify(d, preds[a.reference], props, a.reference)
     df.to_csv(out / f"residuals_{a.reference}.csv", index=False)

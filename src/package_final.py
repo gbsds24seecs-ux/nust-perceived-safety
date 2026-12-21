@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "520047_GulwarinaMuskaSaleem_504590_FatimaNisar_final"
 PRIVATE_COLUMNS = {"gps_lat", "gps_lon", "lat", "lon", "latitude", "longitude", "capture_time", "datetime_original",
                    "original_filename", "filename", "salt", "id_salt", "email", "name", "ip", "user_agent"}
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "venv", ".venv"}
+SKIP_DIRS = {".git", ".githooks", "__pycache__", ".pytest_cache", "venv", ".venv", "_thumbs"}
 SKIP_FILES = {"clip_b32_tokens_pre_last.npz"}
 LIGHT_SKIP = {"dev_oof_predictions.csv", "test_predictions.csv", "residuals_C3.csv", "image_properties.csv"}
 
@@ -95,7 +95,9 @@ def main(argv=None):
         "pip install -r requirements.txt\npython -m app.app   # http://127.0.0.1:7860\n```\n\n"
         "Windows (Command Prompt):\n\n```\ncd code\npython -m venv venv\nvenv\\Scripts\\activate\n"
         "pip install -r requirements.txt\npython -m app.app\n```\n\n"
-        "The CLIP weights (about 350 MB) download from Hugging Face on first run; after that it runs offline.\n\n"
+        "The CLIP weights (about 350 MB) download from Hugging Face on first run; after that it runs offline. "
+        "If the download stalls, set `HF_HUB_DISABLE_XET=1` first. The 15 rule-chosen demo photos ship in "
+        "`code/app/examples/` and appear in the app as clickable examples.\n\n"
         "Tab 1 rates an uploaded photo: women's and men's predicted distributions from C3, the C0 day/night baseline "
         "beside them, an unfamiliar-input flag, model version and latency. Its *Why?* button draws an occlusion map "
         "(what the model responds to, not why raters rated). Tab 2 maps zone-level observed and predicted means "
