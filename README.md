@@ -59,7 +59,7 @@ Z4 was chosen on 12 December from zone counts alone, before any rating existed, 
 
 ```bash
 (cd data && sha256sum -c splits.sha256)
-python -m src.verify_final      # 69 independent checks, including that nothing changed after the freeze
+python -m src.verify_final      # 68 independent checks, including that nothing changed after the freeze
 ```
 
 ## Authors

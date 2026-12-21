@@ -29,7 +29,7 @@
 2. `4_results/final_test/results.md` — the single sealed-zone evaluation
 3. `4_results/final_dev/failure/failure_analysis.md` — where and why the models fail
 4. `5_project_record/PREREGISTRATION.md` — Amendment 5, written before any Part II result
-5. `4_results/final_test/verification_final.md` — 69 independent recomputations
+5. `4_results/final_test/verification_final.md` — 68 independent recomputations
 
 ## Reproducing
 
