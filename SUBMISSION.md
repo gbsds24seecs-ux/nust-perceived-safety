@@ -18,9 +18,9 @@
 | At least three controlled ablations | `4_results/final_dev/` | A1–A6, each changing one thing; F1 fix; L1 learning curves |
 | Failure and robustness analysis | `4_results/final_dev/failure/` | `failure_analysis.md`, `failure_tags.md`, `robustness.csv`, calibration plots |
 | Improvements | `1_report/` §7.5 | F1 (null, pre-declared rule) and A6 (replicated on Z4) |
-| Working prototype | `6_prototype/` | Gradio app; latency, demo set and unfamiliar-input results in `4_results/final_model/` |
+| Working prototype | `6_prototype/README.md` (runs from `code/`) | Gradio app with demo photos, occlusion map and unfamiliar-input flag; latency, demo set and unfamiliar-input results in `4_results/final_model/` |
 | Interim feedback and dataset changes | `1_report/` last section; `5_project_record/PREREGISTRATION.md` Amendment 5 | |
-| Report, dataset docs, code, configurations, results, checkpoints (§8) | all folders | `2_dataset/DATASHEET.md`, `code/`, `4_results/*/checkpoints`, `4_results/final_model/bundle.pt` |
+| Report, dataset docs, code, configurations, results, checkpoints (§8) | all folders | `2_dataset/DATASHEET.md`, `code/`, `code/results/*/checkpoints`, `code/results/final_model/bundle.pt` |
 | AI assistance disclosed (§8) | `5_project_record/` | `AI_USE.md`, report §12 |
 
 ## Suggested reading order
@@ -36,7 +36,7 @@
 ```bash
 cd code
 pip install -r requirements.txt
-make test              # 26 tests
+make test              # 28 tests
 python -m src.verify_final
 make reproduce-final   # about 1 hour on 4 CPU cores
 python -m app.app      # the prototype

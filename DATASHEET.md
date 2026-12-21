@@ -2,7 +2,7 @@
 
 **Manifest version** `bd6187bb70f4` · **manifest hash** `a975fb2a612c719f` · **612 photographs, 594 locations, 35,976 ratings from 601 raters**
 
-This datasheet is written for the interim submission of a CS 419 semester project at NUST SEECS. It describes a dataset the team collected and annotated itself. Figures that depend on rating *values* are reported for the five development zones only; the test zone is sealed until the final submission (see §7).
+This datasheet was written for the interim submission of a CS 419 semester project at NUST SEECS and updated for the final submission (v2). It describes a dataset the team collected and annotated itself. Figures that depend on rating *values* were reported for the five development zones only at the interim; the test zone was sealed until the single final evaluation (see §7).
 
 ---
 
@@ -49,7 +49,7 @@ Development total: 492 locations, 504 photos. The zones are unbalanced on purpos
 
 ### Labels
 
-A rating is an integer 1–5 answering *"How safe would you feel here?"*. We store, per photograph and per group, the counts of each of the five responses, the mean, the standard deviation, and the normalised distribution. The model's target is the **distribution**, not the mean, which is why the loss is an ordinal distribution loss rather than regression on a single number.
+A rating is an integer 1–5 answering *"If you were walking alone here, how safe would you feel?"*, after the instruction to imagine walking alone through the place at the time shown in the photo. We store, per photograph and per group, the counts of each of the five responses, the mean, the standard deviation, and the normalised distribution. The model's target is the **distribution**, not the mean, which is why the loss is an ordinal distribution loss rather than regression on a single number.
 
 ---
 
@@ -172,7 +172,7 @@ Of the 47 raters who failed exactly one check, 30 failed the later one and 17 th
 
 Every later step reloads the manifest, recomputes its hash, and refuses to run if it differs from the one in the declaration. `declare` refuses to overwrite an existing declaration unless forced, and records any forcing in the file itself. The file in this release records `forced: false`.
 
-**Tuning never touches the test zone.** Hyper-parameters are chosen by leave-one-zone-out over the five development zones only. For this interim submission the test zone is not merely unscored — it is not loaded. The harness has a dev-only mode that drops the test zone's rows at the moment the manifest is read, with an assertion that no test-zone image reaches any data object, and a test in the suite that spies on every data object built during a run and fails if a single test-zone id appears in any of them, or in any written output.
+**Tuning never touches the test zone.** Hyper-parameters are chosen by leave-one-zone-out over the five development zones only. In every development run (interim and final) the test zone is not merely unscored — it is not loaded; it was read once, for the single final evaluation after the freeze. The harness has a dev-only mode that drops the test zone's rows at the moment the manifest is read, with an assertion that no test-zone image reaches any data object, and a test in the suite that spies on every data object built during a run and fails if a single test-zone id appears in any of them, or in any written output.
 
 **Automated leakage checks**, all passing at the time of writing:
 
@@ -222,7 +222,7 @@ We would rather state these than have them found.
 8. **46 photographs have a zone assigned by eye** because they carry no GPS, and 91 more sit near a zone border. Since zone is the split unit, these are the images whose split membership is least certain. The main analysis includes all 612; a sensitivity analysis repeats the headline results without them (41 of the 46 fall in the development zones, the other 5 in the sealed test zone).
 9. **No response times**, so no direct speeder detection (§6).
 10. **Perceived safety is not safety.** These labels record how a place *looks* to a viewer who has never been given context. A well-lit place can be unsafe and a dark one can be fine. Nothing in this dataset should be used to route people, to allocate policing, or to label any location as dangerous.
-11. **Gender is self-reported and binary in the released data.** Raters could choose "prefer not to say"; those raters count toward the all-rater target but toward neither group, because the project's question is specifically about two groups.
+11. **Gender is self-reported and binary in the released data.** Raters could choose "prefer not to say"; such raters would count toward the all-rater target but toward neither group, because the project's question is specifically about two groups. In the event, none of the 601 kept raters chose it.
 
 ---
 
@@ -247,6 +247,6 @@ The 612 images themselves stay in the public survey repository, which the README
 
 **Status.** This is the final release. The photographs, ratings, targets, manifest and split are unchanged since the interim (manifest hash `a975fb2a612c719f`, splits sha256 `99b903fe...8643b3e`); only derived embeddings were added. The test zone Z4 was evaluated once, on 20 December 2026, after the final model was frozen; its results are in `results/final_test/`.
 
-**A check made in Part II.** Some daytime photos have low observed ratings (near 2). We confirmed this is not a data fault: the survey scale reads 1 = very unsafe, 5 = very safe; day photos average higher than night photos (3.49 vs 2.37 for women, development zones); brightness correlates with the mean rating at r = 0.71; and the survey records the id from the same manifest entry as the photo shown. These photos are mostly empty, tree-covered, isolated spots in one part of Z5, each rated by 30-44 people.
+**A check made in Part II.** Some daytime photos have low observed ratings (near 2). We confirmed this is not a data fault: the survey scale reads 1 = very unsafe, 5 = very safe; day photos average higher than night photos (3.49 vs 2.37 for women, development zones); brightness correlates with the mean rating at r = 0.71; and the survey records the id from the same manifest entry as the photo shown. Only 6 of 275 development day photos average below 2.5; 4 of the 6 are empty, tree-covered, isolated spots in one part of Z5 (the others are in Z1 and Z6), and each was rated by 52-69 people (30-44 women, 21-29 men).
 
 **Maintenance.** The dataset is frozen. If an error is found, the fix will be recorded as a dated amendment in `PREREGISTRATION.md` and in `DECISIONS.md`, with a new manifest hash, and results will be re-run rather than patched.

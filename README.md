@@ -25,13 +25,13 @@ Full write-up: [`reports/final_report.md`](reports/final_report.md) (PDF alongsi
 ```bash
 pip install -r requirements.txt
 git config core.hooksPath .githooks   # once per clone: only the two team identities can commit
-make test                              # 26 tests, under a minute
+make test                              # 28 tests, under a minute
 python -m app.app                      # prototype at http://127.0.0.1:7860
 make reproduce-final                   # rebuilds every final number from data/ (about 1 hour on 4 CPU cores)
 make reproduce-interim                 # rebuilds the Part I numbers
 ```
 
-The prototype downloads the CLIP weights from Hugging Face on first run. `make reproduce-final` needs the A5 token cache, which `python -m src.part2_embed --images <survey>/images --manifest <survey>/manifest.json --what tokens` builds from the public survey images.
+The prototype downloads the CLIP weights (about 350 MB) from Hugging Face on first run and then works offline; if the download stalls, set `HF_HUB_DISABLE_XET=1`. The 15 rule-chosen demo photos ship in `app/examples/` and appear as clickable examples. `make reproduce-final` rebuilds everything from `data/` except two steps that need the public survey images (clone https://github.com/gbsds24seecs-ux/nust-safety-survey next to this folder): A5 needs a CLIP token cache built once by `make part2-embeddings`, and the failure analysis measures image properties from the images when they are present (otherwise it reuses the shipped `image_properties.csv`).
 
 ## Layout
 
@@ -43,7 +43,7 @@ The prototype downloads the CLIP weights from Hugging Face on first run. `make r
 | `AI_USE.md` | disclosure of AI assistance |
 | `src/` | data pipeline, splits, losses, models (C0–C3, A1–A6, F1), harness, failure and robustness analysis, learning curves, verification |
 | `app/` | the Gradio prototype |
-| `tests/` | 26 tests, including the EMD identity against a transport LP, the sealed-zone spy, F1 starting at C0, and prototype checks |
+| `tests/` | 28 tests, including the EMD identity against a transport LP, the sealed-zone spy, F1 starting at C0, and prototype checks |
 | `data/` | public manifest, frozen splits + hash, anonymised ratings, targets, embeddings |
 | `results/final_dev/` | development-zone results, failure analysis, learning curves, sensitivity, checkpoints |
 | `results/final_model/` | the frozen final model bundle, its hash record, zone summaries, demo set, latency |

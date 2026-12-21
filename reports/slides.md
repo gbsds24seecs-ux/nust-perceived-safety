@@ -29,7 +29,7 @@ $$\mathrm{logits}^{(g)} = \underbrace{W_s h}_{\text{shared}} + \underbrace{W_g h
 \mathcal{L}=\sum_g \tfrac1K\sum_k (P_k-Q_k)^2 + \lambda\sum_g\lVert W_g\rVert^2$$
 
 - Squared EMD on cumulative distributions: predicting 4 for a 5 costs less than predicting 1
-- $\lambda$ = partial pooling: $\lambda\to\infty$ is C2 (one score), $\lambda=0$ is A3 (separate nets); chosen by LOZO = 0.01
+- $\lambda$ = partial pooling on $W_g$ only: $\lambda\to\infty$ = shared head + per-group offset, $\lambda=0$ = free group heads on a shared trunk; LOZO picks 0.01
 - Backbone frozen **as a control**, so A1–A3 each remove exactly one idea; A5 then unfreezes the last block
 
 # Experiments: 4 configurations, 6 ablations, 1 fix
@@ -60,16 +60,16 @@ C0 (four numbers) beats every image model on EMD, on development **and** on Z4.
 # Failure analysis: why it fails
 
 - Errors are **night-heavy** (MAE 0.54 vs 0.36) and shared with C0 (r = 0.59)
-- **Darkness shortcut:** darken a photo to 60 % → C3 drops 0.19–0.21 points; **daytime** photos drop 0.27 (read as night)
+- **Reliance on global brightness:** darken a photo to 60 % → C3 drops 0.19–0.21 points, **daytime** photos 0.27; F1 halves this (−0.09/−0.10)
 - **Within** day or night, image models rank barely above chance; DINOv2 does better at night (+0.23)
-- **Daytime isolation:** empty, enclosed spots rated ~2 that the model rates ~4; dim daytime photos +0.09 MAE
-- Rater-centred ratings: the overall gap is a scale shift; the **night widening is place-specific**
+- **Daytime isolation (hypothesis):** empty, enclosed spots rated ~2 that the model rates ~4; tags do not confirm it
+- Rater-centred ratings: the **night widening survives** (+0.09); the overall gap vanishes, as centring implies
 
 # Worst-50 review and the fix
 
 - Both of us tagged the 50 worst errors **independently**: lighting tags agree (kappa 0.51-0.78) and match image brightness (AUC 0.94); interpretive tags (isolation, cue mismatch) do **not** agree
 - Tags tested as hypotheses on all development photos via measurable proxies (brightness, sharpness, edge density)
-- F1 targeted the darkness pattern and failed its rule; **A6** reduced sensitivity to every perturbation and replicated on Z4
+- F1 targeted the darkness pattern: failed its EMD rule but halved the darkening shift; **A6** reduced sensitivity to every perturbation and replicated on Z4
 
 ![](figures/fig_robustness.png){height=40%}
 
