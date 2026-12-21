@@ -76,6 +76,7 @@ C0 (four numbers) beats every image model on EMD, on development **and** on Z4.
 # Prototype demo
 
 - Upload any photo + day/night → women's and men's distributions, expected ratings, gap with a reliability warning
+- C3 reads only the pixels; the day/night choice shows the C0 baseline beside it (the stronger model on Z4)
 - **Unfamiliar-input flag** (5-NN distance, threshold from dev folds): 0/108 Z4 photos flagged, non-photos flagged
 - 58 ms per photo on CPU; clear errors for bad files; zone-level map with minimum support, no locations
 - Demo set fixed by rule: 10 random Z4 photos + 3 best + 3 worst; **you can pick any Z4 photo or upload a new one**
