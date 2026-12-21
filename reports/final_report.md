@@ -242,6 +242,7 @@ One finding changes how H1 should be read. Centring each rater on their own mean
 
 - **Unseen inputs.** The final model never trained on Z4. The demo set is fixed by rule (`results/final_model/demo_set.csv`): 10 seeded random Z4 photos (5 day, 5 night) plus the 3 best and 3 worst predictions, shown beside observed ratings. Examiners may pick any Z4 photo or upload a new one.
 - **Unfamiliar-input flag.** Mean cosine distance to the 5 nearest training embeddings, threshold 0.183 = 95th percentile of held-out-zone distances on development folds. It fires on 0 of 108 Z4 photos and on both non-photo attention-check screens (distance 0.32).
+- **Why this rating.** A "Why?" button draws an occlusion map for women and men: each of the 7 × 7 cells (the 32-px patches CLIP ViT-B/32 sees) is filled with the photo's mean colour in turn and C3 is re-run; the map shows how much hiding each area changes the expected rating (about 1–1.5 s on CPU). It explains what the model responds to, not why raters rated as they did, and it complements the dataset-level root causes in §7.
 - **Efficiency.** Median end-to-end latency 58 ms (p95 63 ms), 4-core CPU, 50 runs (`latency.json`).
 - **Reliability.** Unreadable, empty or tiny files return a clear error, never a score; outputs are deterministic; tests check distributions sum to 1, padding, and zone suppression (`tests/test_prototype.py`).
 
@@ -259,7 +260,7 @@ We built an original dataset, a group-aware ordinal model and a sealed evaluatio
 
 ## 11. Reproducibility
 
-Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. `make test` runs 23 tests. `make reproduce-final` rebuilds the development and test results, failure analysis, learning curves, figures and prototype bundle from `data/` alone. Embeddings are shipped; `python -m src.part2_embed` re-extracts them from the public survey images. Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
+Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. `make test` runs 25 tests. `make reproduce-final` rebuilds the development and test results, failure analysis, learning curves, figures and prototype bundle from `data/` alone. Embeddings are shipped; `python -m src.part2_embed` re-extracts them from the public survey images. Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
 
 ## 12. Disclosure of AI assistance
 
