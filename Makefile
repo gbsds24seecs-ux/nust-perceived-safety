@@ -6,7 +6,7 @@ OUT  ?= results/interim
 
 test:
 	$(PY) -m pytest -q tests/
-	@command -v node >/dev/null 2>&1 && node tests/test_allocation.js || echo "node not found: skipping allocation tests"
+	@if command -v node >/dev/null 2>&1; then node tests/test_allocation.js; else echo "node not found: skipping allocation tests"; fi
 
 # Rebuilds every number in results/interim from data/ alone.
 # No network, no Drive, no original photographs. The sealed test zone is never loaded.
@@ -31,7 +31,7 @@ clean:
 	rm -rf .pytest_cache **/__pycache__
 
 # Part II: rebuilds every final number from the dataset alone (about 1 hour on 4 CPU cores).
-# The sealed test zone is evaluated by the second command only, after the freeze.
+# The sealed test zone is evaluated by the third command only, after the freeze (the second command).
 IMAGES_DIR ?= ../nust-safety-survey/images
 reproduce-final:
 	$(PY) -m src.harness --data $(DATA) --configs C0 C1 C2 C3 A1 A2 A3 A4 A5 A6 F1 --out results/final_dev --boot 2000 --dev-only
