@@ -1,4 +1,4 @@
-"""Prototype latency (Amendment 5 / D2-24): 50 timed predictions after 3 warm-up runs.
+"""Prototype latency (Amendment 5): 50 timed predictions after 3 warm-up runs.
 
   python -m src.latency --bundle results/final_model --image <photo> --out results/final_model/latency.json
 """

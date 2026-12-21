@@ -1,4 +1,4 @@
-"""Losses (T06).
+"""Losses.
 
 Squared EMD (Hou, Yu & Samaras 2016, "Squared Earth Mover's Distance-based loss"):
 for two distributions p, q over the ordered ratings 1..K with CDFs P, Q,

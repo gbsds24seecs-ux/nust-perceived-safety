@@ -1,4 +1,4 @@
-"""Ratings pipeline (T11): pre-registered exclusions -> per-image, per-group targets -> noise ceiling.
+"""Ratings pipeline: pre-registered exclusions -> per-image, per-group targets -> noise ceiling.
 
   python -m src.ratings --dir data/real            # reads raters.csv, ratings.csv; writes targets.csv etc.
 

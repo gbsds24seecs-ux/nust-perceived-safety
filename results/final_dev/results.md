@@ -1,4 +1,4 @@
-# PRELIMINARY results - development zones only
+# Development-zone results (test zone sealed)
 
 Zones Z1, Z2, Z3, Z5, Z6. Test zone Z4 is sealed: none of its ratings were loaded, scored or plotted for this run. Manifest a975fb2a612c719f.
 

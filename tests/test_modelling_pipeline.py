@@ -142,7 +142,7 @@ def test_dev_only_mode_never_touches_the_test_zone(campus, tmp_path, monkeypatch
     preds_out = pd.read_csv(out / "dev_oof_predictions.csv")
     assert not set(preds_out.image_id) & test_ids
     assert (out / "dev_metrics.csv").exists() and not (out / "test_metrics.csv").exists()
-    assert "PRELIMINARY" in (out / "results.md").read_text()
+    assert "test zone sealed" in (out / "results.md").read_text()
     # every development image got an out-of-fold prediction
     dev_ids = set(man.image_id[man.zone != d_split["test_zone"]])
     assert set(preds_out.image_id) == dev_ids & set(preds_out.image_id)

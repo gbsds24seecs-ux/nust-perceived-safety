@@ -1,4 +1,4 @@
-"""Experiment harness (T15): tuning by leave-one-zone-out, 5 seeds, test-zone evaluation,
+"""Experiment harness: tuning by leave-one-zone-out, 5 seeds, test-zone evaluation,
 location-level bootstrap, paired comparisons for H2/H3, the H1 data analysis, and tables.
 
   python -m src.harness --data data/synth --configs C0 C1 C2 C3 A1 A2 A3 A4 --out results/synth
@@ -335,7 +335,7 @@ def render_md(table, report, lozo):
             "spread_r_women", "spread_r_men"]
     dev_only = report.get("mode") == "dev_only"
     if dev_only:
-        L = ["# PRELIMINARY results - development zones only", "",
+        L = ["# Development-zone results (test zone sealed)", "",
              f"Zones {', '.join(report['dev_zones'])}. Test zone {report['test_zone']} is sealed: none of "
              f"its ratings were loaded, scored or plotted for this run. Manifest {report['manifest_hash']}.", "",
              "Every figure is a pooled **out-of-fold** leave-one-zone-out prediction: each image is "

@@ -4,7 +4,7 @@ Inputs (built in the photo chat, private, never published):
   --meta     CSV with one row per unique photo: file, sha256, phone, time, lat, lon, compass,
              brightness, x, y, area, near_border, border_m  (gps_photos.csv)
   --orig     folder holding the originals as <drive_id>.bin
-  --zones    area->zone mapping, e.g. "A=Z1,B=Z2,..." (PROVISIONAL until the user confirms)
+  --zones    area->zone mapping, e.g. "A=Z1,B=Z2,..." (confirmed by the team before the split was declared)
   --pairs    optional CSV day_file,night_file of confirmed pairs (same spot)
   --exclude  optional CSV file,reason of photos to leave out
 

@@ -1,4 +1,4 @@
-"""Baselines C0-C2, the proposed model C3 and its ablation variants (T13, T14, T16).
+"""Baselines C0-C2, the proposed model C3 and its ablation variants.
 
 Every model has fit(train: Data) and predict(data: Data) -> Pred, where Pred holds, for
 each group (women, men), a predicted mean rating and, for distribution models, a

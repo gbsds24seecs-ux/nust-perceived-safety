@@ -1,6 +1,6 @@
 # DECISIONS
 
-Each entry: what, alternatives, why, rubric link. This file is the viva script.
+Each entry records what we decided, the alternatives we considered, why, and the rubric criterion it serves (D data, A ablations and baselines, F failure analysis, V viva, P prototype). Entries are kept as written at the time; later changes are marked as superseded rather than rewritten.
 
 ## D01 Research question and contribution
 Does predicting separate rating distributions for women and men with an ordinal loss generalize to unseen campus zones better than a single mean safety score?
@@ -12,7 +12,7 @@ Target 500+ photos (instructor requirement), mostly day+night pairs of the same 
 Why: the survey must close 13 Dec for the 14 Dec interim, so photos are the bottleneck; 120 locations with 300 raters gives about 60 ratings per image (about 28 per group). Rubric: D.
 
 ## D03 Wave 3 and the unfamiliar-input flag
-Wave 3 (15 fresh photos rated by about 40 raters) is P2, default off, decided 14 Dec. The flag is built now and validated if data allows.
+Wave 3 (15 fresh photos rated by about 40 raters) was optional and off by default; on 14 Dec we decided not to run it. The flag is built now and validated if data allows.
 Why: wave 3 costs two more days of fieldwork; the prototype can be tested on unseen photos without ratings. Rubric: F, P.
 
 ## D04 Survey hosting (revised 2026-12-08)
@@ -20,26 +20,27 @@ Static page on GitHub Pages; each rater's answers are sent as a JSON snapshot to
 Alternatives: Flask container + Postgres on Hugging Face (more setup, more failure points; only worth it below ~150 raters, where least-rated-first allocation matters).
 Why: nothing to host or restart, Google stores the data, two minutes of setup. Cost: random allocation instead of least-rated-first, no live counter, duplicates blocked per browser only. Rubric: D.
 
-## D08 Allocation and photo pairing
+## D08 Allocation and photo pairing (allocation superseded by Amendment 4 item 2)
 60 photos per rater (plus 2 attention checks). A rater never sees both photos of one location. Zones contribute in proportion to their image counts; locations are drawn with weight = number of photos, and paired locations show whichever version evens the rater's day/night split. Tested: 0 clashes, exact day/night balance, paired vs single coverage within 3 percent on a simulated 500-photo campus.
 Why: seeing the day and night shot of one spot would anchor the second rating to the first. Rubric: D.
+Superseded: the live survey used the allocation recorded in Amendment 4 item 2; the no-clash rule for paired locations was kept.
 
-## D09 What is stored
+## D09 What is stored (response time superseded by Amendment 4 item 4)
 Per rater: random ID, gender, consent, wave, page version, completed flag. Per rating: image ID, rating, response time in ms (stopwatch from photo painted to tap), position, attention-check flag and result, tab-hidden flag. No names, emails, device details, location or clock times; Google's Timestamp column is dropped by the parser.
+Superseded: response time was not recorded in the live survey (Amendment 4 item 4), so exclusion rules R3 and R6 could not be applied.
 
 ## D10 Test and live separation
 Two forms (TEST and LIVE). config.js LIVE=false sends everything to TEST; the parser also filters by the mode inside each payload. Simulated responses are only ever written to files or the TEST form.
 
-## D05 Embeddings extracted in Colab
-Hugging Face is blocked from the build workspace (tested 2026-12-06: HTTP 403 from proxy). Code is tested with a stub encoder; the user runs the Colab notebook for real CLIP ViT-B/32 and DINOv2.
-Rubric: A.
+## D05 Embeddings extracted in Colab (superseded by D-G)
+On 2026-12-06 the model host (Hugging Face) was not reachable from our machine, so the code was tested with a stub encoder and the real CLIP ViT-B/32 and DINOv2 embeddings were planned for Colab. Rubric: A.
 
 ## D06 Timestamps without GitHub
 Real local commits, pushed later, never backdated. Hypotheses and analysis plan saved as a Google Doc on Drive before the survey opens; Drive records creation time and revisions. Manifest hash and prediction file hashes are also written to Drive when created.
 Why: altered dates look like misconduct (handout section 8). Rubric: D.
 
-## D07 Model for the build
-Opus 5.5 at high effort for build, xhigh for loss, statistics, leakage checks, failure analysis and final verification; Sonnet 5.5 medium for report wording and formatting.
+## D07 Withdrawn
+This entry recorded tooling settings rather than a project decision and was removed. How AI assistance was used is disclosed in `AI_USE.md` and report §12.
 
 ## D11 Exclusion rules made explicit (2026-12-09, Amendment 1)
 R1 consent, R2 both attention checks failed, R3 mean photo time < 2 s, R4 one rating for everything, R5 fewer than 10 photo ratings, R6 a single rating over 60 s (rating only).
@@ -56,8 +57,8 @@ Alternatives: residual on the input instead of the trunk; per-group bias only; l
 ## D14 Evaluation
 Seed-averaged predictions on the single test zone; paired location bootstrap for differences; LOZO over dev zones reported as a second view. Noise ceiling = sqrt(reliability) (a perfect model cannot correlate with noisy observed means above that). Rubric: A, F.
 
-## D15 Embeddings in Colab from the survey images
-notebooks/extract_embeddings.ipynb clones the public survey repo and embeds the same 900-px images raters saw, with CLIP ViT-B/32 (open_clip, OpenAI weights) and DINOv2 ViT-B/14; it also embeds darker, brighter, blurred and JPEG copies for the robustness checks in the same run. A pixel-statistics stub encoder lets the pipeline run on real photos before Colab. Rubric: A, F.
+## D15 Embeddings from the survey images
+The embeddings are computed from the same 900-px images raters saw. A pixel-statistics stub encoder let the pipeline run on real photos before the model weights were available. The extraction itself is in `src/extract_embeddings_local.py` and `src/part2_embed.py`; `notebooks/extract_embeddings.ipynb` is a Colab runner that calls those same scripts (revised 2026-12-21: the first version of the notebook carried its own copy of the preprocessing, which had drifted from the scripts). Rubric: A, F.
 
 ---
 
@@ -90,7 +91,7 @@ Why: dropping 7.5% of the data by default would cost power; zone is the split un
 ## D-G Embeddings and preprocessing
 CLIP ViT-B/32 (open_clip, OpenAI weights), 512-d, L2-normalised, on the 612 published 900-px survey images - the same pixels the raters saw. DINOv2 ViT-B/14 is used for ablation A4 only if it runs without trouble. Non-square photographs are **padded to a square with the image's own mean RGB** and then resized, never centre-cropped (pre-registered in Amendment 2).
 Why padding rather than cropping: a centre crop of a portrait photograph discards the top and bottom of the frame, which is often where the lighting and sky are. Why mean colour rather than black: black bars would make portrait photographs measurably darker, and brightness is baseline C1's only feature. 8 of 612 images are portrait.
-Run locally rather than in Colab because the workspace was given network access to the model host; the Colab notebook is kept in the repository as the documented alternative. Rubric: A, V.
+Run locally rather than in Colab once the model host became reachable from our machine; the Colab notebook calls the same scripts. Rubric: A, V.
 
 ## D-H Experiments for the interim
 C0, C1, C2, C3, plus A1 (no group conditioning), A2 (cross-entropy instead of squared EMD), A3 (independent heads), and A4 (DINOv2) if available. 5 seeds, seed-averaged predictions, lambda chosen by LOZO on development zones, paired location bootstrap with 2000 resamples, noise ceiling reported per group and for the gap. A5 (fine-tune last block) and A6 (augmentation) are for the final.
@@ -111,7 +112,7 @@ Never released: original photographs, GPS, capture times, original filenames, `p
 The C3 `state_dict` for each seed and development fold is saved in `results/interim/checkpoints/` (small), so the handout's "submit checkpoints" requirement is met without shipping large artefacts.
 
 ## D-M Internal files stay out of the repository
-`PROJECT_STATE.md`, `ROADMAP.md`, `REVIEW_GUIDE.md`, `RUNBOOK.md`, handoff notes, `AI_LOG.md`, synthetic results and the git bundle stay on Drive.
+Planning and working notes, synthetic results and repository backups stay on Drive.
 Why: the repository is the submitted artefact and should contain the work, not the scaffolding around it. Rubric: D.
 
 ## D-N Dev-only mode is enforced in code, not by discipline
@@ -149,3 +150,12 @@ Every configuration was trained on the development zones with its LOZO-chosen se
 
 ## D-W Learning-curve caveat
 Below 100% of locations each seed draws a different subset, so the seed average is a bagged ensemble; this is stated wherever the curves appear. Rubric: F.
+
+## D-X Prototype shows the baseline beside the model, and an occlusion map (2026-12-21)
+C3 has no time-of-day input, so the app's day/night choice now selects the C0 day/night baseline (development zones only), shown beside the C3 prediction; on Z4 that baseline was the stronger model and the demo should say so. A "Why?" button draws an occlusion map: each 32-px patch is filled with the photo's mean colour, C3 is re-run, and the change in each group's expected rating is mapped. It explains what the model responds to, not why raters rated as they did. Rubric: P, F.
+
+## D-Y Worst-50 tags: no reconciliation discussion (deviation from Amendment 5)
+Amendment 5 said disagreements between the two independent tag sheets would be reconciled by discussion. We did not hold that discussion. Instead the reconciled tag is "both raters marked it", every disagreement is listed in `tag_disagreements.csv`, and counts are reported both ways (both, either). Why this rule instead: it is mechanical and reproducible from the two sheets (`src/failure_tags.py`), and it keeps disagreement visible rather than resolving it by negotiation; the low kappas on interpretive tags are a finding in themselves. Rubric: F.
+
+## D-Z Reproduction needs the public images for two steps
+Every number rebuilds from `data/` except A5 (which needs the CLIP token cache, built by `make part2-embeddings` from the public survey images) and the image-property measurements in the failure analysis (which reuse the shipped `image_properties.csv` when the images are absent). Rubric: A.

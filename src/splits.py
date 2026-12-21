@@ -1,4 +1,4 @@
-"""Zone-based splits, the locked test-zone declaration, and leakage checks (T10).
+"""Zone-based splits, the locked test-zone declaration, and leakage checks.
 
 The zone is the split unit: one zone is held out as the test set, the other zones are
 the development set, and hyper-parameters are tuned only by leave-one-zone-out (LOZO)
