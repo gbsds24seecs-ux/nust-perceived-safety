@@ -90,10 +90,19 @@ def main(argv=None):
     (out / "6_prototype").mkdir()
     copytree(r / "app", out / "6_prototype" / "app")
     (out / "6_prototype" / "README.md").write_text(
-        "# Prototype\n\nRun it from `code/` (it needs the repository's `src/` and `results/final_model/`):\n\n"
-        "```bash\ncd code\npip install -r requirements.txt\npython -m app.app   # http://127.0.0.1:7860\n```\n\n"
-        "The CLIP weights download from Hugging Face on first run. The demo set chosen by rule is "
-        "`4_results/final_model/demo_set.csv`; latency is in `4_results/final_model/latency.json`.\n")
+        "# Prototype\n\nRun it from `code/` (it needs the repository's `src/`, `data/` and `results/final_model/`).\n\n"
+        "Linux / macOS:\n\n```bash\ncd code\npython -m venv venv && . venv/bin/activate\n"
+        "pip install -r requirements.txt\npython -m app.app   # http://127.0.0.1:7860\n```\n\n"
+        "Windows (Command Prompt):\n\n```\ncd code\npython -m venv venv\nvenv\\Scripts\\activate\n"
+        "pip install -r requirements.txt\npython -m app.app\n```\n\n"
+        "The CLIP weights (about 350 MB) download from Hugging Face on first run; after that it runs offline.\n\n"
+        "Tab 1 rates an uploaded photo: women's and men's predicted distributions from C3, the C0 day/night baseline "
+        "beside them, an unfamiliar-input flag, model version and latency. Its *Why?* button draws an occlusion map "
+        "(what the model responds to, not why raters rated). Tab 2 maps zone-level observed and predicted means "
+        "(women, men, gap). Test photos: the published survey images at "
+        "https://github.com/gbsds24seecs-ux/nust-safety-survey/tree/main/images (`<image_id>.jpg`). "
+        "The demo set chosen by rule is `4_results/final_model/demo_set.csv`; latency is in "
+        "`4_results/final_model/latency.json`.\n")
     shutil.copy2(r / "SUBMISSION.md", out / "START_HERE.md")
     problems = privacy_scan(out)
     if problems:
