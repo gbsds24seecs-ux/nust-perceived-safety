@@ -1,0 +1,21 @@
+{
+ "threshold": 0.1825045347213745,
+ "k": 5,
+ "inputs": {
+  "attention_check/ac1.jpg": {
+   "nn_distance": 0.3248,
+   "flagged": true
+  },
+  "attention_check/ac2.jpg": {
+   "nn_distance": 0.3196,
+   "flagged": true
+  },
+  "synthetic/gradient": {
+   "nn_distance": 0.1948,
+   "flagged": true
+  },
+  "synthetic/all_black": {
+   "rejected": "The image is blank or a single colour, so there is no scene to rate."
+  }
+ }
+}

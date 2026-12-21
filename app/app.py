@@ -25,6 +25,8 @@ from app.predictor import Predictor  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "results" / "final_model"
 ZONES = ROOT / "results" / "final_model" / "zone_summary.csv"
+EXAMPLES = ROOT / "app" / "examples"
+DEMO_SET = ROOT / "results" / "final_model" / "demo_set.csv"
 MIN_SUPPORT = 10
 LIMITS = """**Read this before using the numbers.**
 - These are predicted *perceived-safety ratings* from a survey of {n_raters} raters at NUST H-12 (convenience sample, December 2026), not crime or danger.
@@ -56,6 +58,7 @@ def dist_plot(dist):
     ax.legend(frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
+    plt.close(fig)          # Gradio renders the returned figure; closing it stops figures piling up
     return fig
 
 
@@ -67,7 +70,7 @@ def run(image_path, time_of_day):
     except ValueError as e:
         return None, f"**Could not rate this input.** {e}", ""
     lines = [f"**Expected rating** - women {r['mean']['women']:.2f}, men {r['mean']['men']:.2f} (1-5 scale).",
-             f"**Women-men difference** - men {r['gap']:+.2f} points (low reliability per photo; see limitations).",
+             f"**Women-men difference** - men rate {r['gap']:+.2f} points higher (low reliability per photo; see limitations).",
              f"Seed-to-seed spread of the expected rating: women {r['seed_sd']['women']:.2f}, men {r['seed_sd']['men']:.2f}."]
     if r["baseline"] is not None:
         lines.append(f"**Time-of-day baseline** ({time_of_day} photos in the training zones) - women {r['baseline']['women']:.2f}, "
@@ -100,6 +103,7 @@ def explain(image_path, time_of_day):
         ax.axis("off")
     cb = fig.colorbar(h, ax=axes, fraction=0.03)
     cb.set_label("change in expected rating when the area is hidden\n(blue = area makes it look safer)")
+    plt.close(fig)
     note = ("**How to read this.** Each square of the photo was hidden in turn (filled with the photo's average colour) "
             "and the photo model was run again. Blue squares are areas that push the predicted rating up, red squares push it down. "
             "This shows what the **model** responds to, not why raters gave their ratings, and it is about the photo model only "
@@ -136,10 +140,20 @@ def zone_map(source, layer, tod):
     cb.set_label("men minus women (points)" if col == "gap" else "mean perceived-safety rating (1-5)")
     ax.set_title(f"{source.capitalize()} - {layer} - {tod} (schematic zone layout, not to scale)", fontsize=10)
     fig.tight_layout()
+    plt.close(fig)
     note = ("Zone-level only: no photo locations are shown. A zone-time cell with fewer than "
             f"{MIN_SUPPORT} photos is greyed out. Predicted values for development zones are out-of-fold; "
             "the test zone shows its single final evaluation. A gap is a difference in survey perceptions, not in objective risk.")
     return fig, note
+
+
+def examples():
+    """The rule-chosen demo set, shipped as files so the demo works without network access."""
+    if not DEMO_SET.exists():
+        return []
+    d = pd.read_csv(DEMO_SET).drop_duplicates("image_id")
+    return [[str(EXAMPLES / f"{i}.jpg"), t] for i, t in zip(d.image_id, d.time_of_day)
+            if (EXAMPLES / f"{i}.jpg").exists()]
 
 
 def build():
@@ -161,6 +175,12 @@ def build():
             with gr.Row():
                 why_plot = gr.Plot(label="Occlusion map")
             why_text = gr.Markdown()
+            ex = examples()
+            if ex:
+                gr.Markdown("**Demo photos** from the sealed test zone Z4, chosen by a fixed rule (5 random day, "
+                            "5 random night, 3 best, 3 worst; `results/final_model/demo_set.csv`). Observed ratings "
+                            "for each are in that file. Any other photo can be uploaded.")
+                gr.Examples(ex, [img, tod], label="Click a photo to load it with its time of day")
             gr.Markdown(LIMITS.format(n_raters=n_raters))
             btn.click(run, [img, tod], [plot, text, meta])
             why.click(explain, [img, tod], [why_plot, why_text])

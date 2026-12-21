@@ -27,7 +27,10 @@ def test_bad_inputs_raise_readable_errors(tmp_path):
 
 
 def test_padding_makes_square_without_cropping():
-    im = Predictor.load_image(Image.new("RGB", (300, 200), (10, 20, 30)))
+    a = np.zeros((200, 300, 3), np.uint8)
+    a[:, :150] = (10, 20, 30)
+    a[:, 150:] = (200, 180, 160)                      # two halves, so it is not a blank frame
+    im = Predictor.load_image(Image.fromarray(a))
     assert im.size == (300, 300)
 
 
@@ -126,7 +129,8 @@ def test_inference_works_from_a_worker_thread_with_grad_enabled():
     def work():
         try:
             torch.set_grad_enabled(True)
-            img = Image.new("RGB", (64, 48), (90, 120, 150))
+            g = np.tile(np.linspace(0, 255, 64, dtype=np.uint8), (48, 1))
+            img = Image.fromarray(np.stack([g] * 3, -1))
             out["p"] = p.predict(img, night=True)
             out["o"] = p.occlusion(img, night=True)
         except Exception as e:      # noqa: BLE001
@@ -135,3 +139,19 @@ def test_inference_works_from_a_worker_thread_with_grad_enabled():
     t.start(); t.join()
     assert not err, err
     assert out["o"]["maps"]["women"].shape == (7, 7)
+
+
+def test_blank_images_are_rejected_but_dark_photos_are_not():
+    with pytest.raises(ValueError, match="blank or a single colour"):
+        Predictor.load_image(Image.new("RGB", (640, 480)))
+    g = np.tile(np.linspace(0, 14, 640).astype(np.uint8), (480, 1))
+    dark = Image.fromarray(np.stack([g] * 3, -1))     # very dark night-like frame, but not blank
+    assert Predictor.load_image(dark).size == (640, 640)
+
+
+def test_demo_examples_are_shipped_for_offline_use():
+    from app.app import examples
+    ex = examples()
+    d = pd.read_csv(BUNDLE / "demo_set.csv")
+    assert len(ex) == d.image_id.nunique() > 0
+    assert all(Path(p).exists() and t in ("day", "night") for p, t in ex)

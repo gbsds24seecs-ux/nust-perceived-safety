@@ -5,7 +5,7 @@ ViT-B-32-quickgelu with OpenAI weights, L2-normalised) and the frozen seed model
 src.final_model. Deterministic: same photo, same output.
 
 The final model (C3) reads the scene from the pixels only; it has no time-of-day input.
-The user's day/night choice selects the time-of-day baseline (C0, fitted on the development
+The day/night choice in the app selects the time-of-day baseline (C0, fitted on the development
 zones only) that is shown beside it, because on the unseen test zone C0 was the stronger model.
 """
 import time
@@ -30,6 +30,7 @@ def fit_baseline(data_dir: Path = ROOT / "data"):
     return C0DayNight().fit(load_data(data_dir, "clip", drop_zones=(tz,)))
 
 MAX_PIXELS = 40_000_000
+MIN_STD = 1.5          # grey-level std (0-255) below which an input is blank; the darkest survey photo has 4.2
 
 
 class Predictor:
@@ -68,6 +69,8 @@ class Predictor:
             raise ValueError("The photo is too large (over 40 megapixels).")
         if min(im.size) < 32:
             raise ValueError("The photo is too small to rate (under 32 pixels on a side).")
+        if float(np.asarray(im.convert("L").resize((64, 64))).std()) < MIN_STD:
+            raise ValueError("The image is blank or a single colour, so there is no scene to rate.")
         return pad_to_square(im.convert("RGB"))
 
     @torch.no_grad()
