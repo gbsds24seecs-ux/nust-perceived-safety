@@ -3,6 +3,7 @@
   python -m app.app                       # from the repository root; opens http://127.0.0.1:7860
 
 Tab 1 predicts women's and men's perceived-safety rating distributions for one photo.
+Its "Why?" button shows an occlusion map: which parts of the photo move the model's prediction.
 Tab 2 shows zone-level summaries of observed ratings and model predictions.
 This is a research prototype about perceived-safety RATINGS of one campus. It does not
 measure crime, danger or actual safety and must not be used to choose routes.
@@ -82,6 +83,30 @@ def run(image_path, time_of_day):
     return dist_plot(r["dist"]), "\n\n".join(lines), meta
 
 
+def explain(image_path, time_of_day):
+    if time_of_day not in ("day", "night"):
+        return None, "Choose day or night first."
+    try:
+        r = predictor().occlusion(image_path, night=time_of_day == "night")
+    except ValueError as e:
+        return None, f"**Could not explain this input.** {e}"
+    lim = max(0.05, max(float(np.abs(v).max()) for v in r["maps"].values()))
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4))
+    for ax, g in zip(axes, ("women", "men")):
+        ax.imshow(r["image"])
+        h = ax.imshow(r["maps"][g], cmap="RdBu", vmin=-lim, vmax=lim, alpha=0.5,
+                      extent=(0, 224, 224, 0), interpolation="nearest")
+        ax.set_title(f"{g}: expected {r['full'][g]:.2f}", fontsize=10)
+        ax.axis("off")
+    cb = fig.colorbar(h, ax=axes, fraction=0.03)
+    cb.set_label("change in expected rating when the area is hidden\n(blue = area makes it look safer)")
+    note = ("**How to read this.** Each square of the photo was hidden in turn (filled with the photo's average colour) "
+            "and the photo model was run again. Blue squares are areas that push the predicted rating up, red squares push it down. "
+            "This shows what the **model** responds to, not why raters gave their ratings, and it is about the photo model only "
+            "(the time-of-day baseline has no image input). Read only the strongest squares: small changes are weak evidence.")
+    return fig, note
+
+
 def zone_map(source, layer, tod):
     if not ZONES.exists():
         return None, "Zone summaries are built after the final evaluation."
@@ -131,8 +156,14 @@ def build():
                     plot = gr.Plot(label="Predicted rating distribution")
                     text = gr.Markdown()
                     meta = gr.Markdown()
+            with gr.Row():
+                why = gr.Button("Why? Show what the model looks at (occlusion map)")
+            with gr.Row():
+                why_plot = gr.Plot(label="Occlusion map")
+            why_text = gr.Markdown()
             gr.Markdown(LIMITS.format(n_raters=n_raters))
             btn.click(run, [img, tod], [plot, text, meta])
+            why.click(explain, [img, tod], [why_plot, why_text])
         with gr.Tab("Campus zones"):
             with gr.Row():
                 src = gr.Radio(["observed", "predicted"], value="observed", label="Source")

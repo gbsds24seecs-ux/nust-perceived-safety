@@ -73,3 +73,35 @@ def test_baseline_uses_day_night_and_never_the_test_zone():
     for g in GROUPS:
         assert c0.tab[g, 1][0] < c0.tab[g, 0][0]          # night rated less safe than day
         assert np.isclose(c0.tab[g, 0][1].sum(), 1, atol=1e-6)
+
+
+@pytest.mark.skipif(not (BUNDLE / "bundle.pt").exists(), reason="frozen bundle not built")
+def test_occlusion_map_localises_the_region_the_encoder_uses():
+    """Stub encoder (no network): the embedding depends only on the top-left 32-px cell, so
+    hiding that cell must be the only change in the map, and the unoccluded score must
+    equal the normal prediction path."""
+    import torchvision.transforms as T
+    p = Predictor.__new__(Predictor)
+    p.b = torch.load(BUNDLE / "bundle.pt", weights_only=False)
+    base = torch.tensor(p.b["train_embeddings"][0])
+    other = torch.tensor(p.b["train_embeddings"][-1])
+
+    class Stub:
+        def encode_image(self, x):
+            w = x[:, :, :32, :32].mean((1, 2, 3), keepdim=False)[:, None]
+            return base[None] + 3 * w * (other - base)[None]
+    p.clip, p.tf = Stub(), T.ToTensor()
+    rng = np.random.default_rng(0)
+    img = Image.fromarray(rng.integers(0, 255, (224, 224, 3), dtype=np.uint8))
+    img.paste((255, 255, 255), (0, 0, 32, 32))
+    r = p.occlusion(img, night=False)
+    for g in GROUPS:
+        m = r["maps"][g]
+        assert m.shape == (7, 7)
+        assert abs(m[0, 0]) > 1e-3
+        assert np.allclose(np.delete(m.ravel(), 0), 0, atol=1e-6)
+    x = Stub().encode_image(p.tf(r["image"])[None])
+    x = (x / x.norm(dim=-1, keepdim=True)).numpy().astype(np.float32)
+    full = p._mean_ratings(x, night=False)
+    for g in GROUPS:
+        assert np.isclose(full[g][0], r["full"][g], atol=1e-5)

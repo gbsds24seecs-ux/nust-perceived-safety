@@ -74,6 +74,37 @@ class Predictor:
         f = self.clip.encode_image(self.tf(im).unsqueeze(0))
         return (f / f.norm(dim=-1, keepdim=True)).numpy().astype(np.float32)
 
+    def _mean_ratings(self, X, night: bool):
+        """Expected rating per group for a batch of embeddings, averaged over the seed models."""
+        n = len(X)
+        nan5 = np.full((n, 5), np.nan)
+        d = Data(np.arange(n).astype(str), X, np.full(n, np.nan), np.full(n, int(night)),
+                 {g: nan5 for g in GROUPS + ["all"]}, {g: np.zeros(n, bool) for g in GROUPS + ["all"]},
+                 {g: np.full(n, np.nan) for g in GROUPS + ["all"]})
+        ps = [m.predict(d) for m in self.b["models"]]
+        return {g: np.mean([p.dist[g] @ np.arange(1, 6) for p in ps], 0) for g in GROUPS}
+
+    def occlusion(self, path_or_img, night: bool, grid: int = 7):
+        """Occlusion sensitivity: grey out each cell of a grid x grid layout (7 x 7 = the 32-px
+        patches CLIP ViT-B/32 sees) with the photo's mean colour and record how much each
+        group's expected rating changes. Positive = that region raises the predicted safety
+        rating. This explains the MODEL's output, not why raters gave their ratings."""
+        im = self.load_image(path_or_img).resize((224, 224), Image.BICUBIC)
+        a = np.asarray(im).copy()
+        fill = a.reshape(-1, 3).mean(0).astype(a.dtype)
+        c = 224 // grid
+        ims = [im]
+        for i in range(grid):
+            for j in range(grid):
+                b = a.copy()
+                b[i * c:(i + 1) * c, j * c:(j + 1) * c] = fill
+                ims.append(Image.fromarray(b))
+        f = self.clip.encode_image(torch.stack([self.tf(x) for x in ims]))
+        X = (f / f.norm(dim=-1, keepdim=True)).numpy().astype(np.float32)
+        m = self._mean_ratings(X, night)
+        maps = {g: (m[g][0] - m[g][1:]).reshape(grid, grid) for g in GROUPS}
+        return {"image": im, "maps": maps, "full": {g: float(m[g][0]) for g in GROUPS}}
+
     def predict(self, path_or_img, night: bool):
         t0 = time.perf_counter()
         im = self.load_image(path_or_img)
