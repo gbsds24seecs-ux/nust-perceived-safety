@@ -29,7 +29,7 @@ LIMITS = """**Read this before using the numbers.**
 - These are predicted *perceived-safety ratings* from a survey of {n_raters} raters at NUST H-12 (convenience sample, December 2026), not crime or danger.
 - Trained on one campus only. Photos from elsewhere are outside what the model has seen; the unfamiliar-input flag warns about this.
 - The per-photo women-men gap is close to the measurement floor (noise ceiling 0.31): read the gap as an average offset, not a property of this one photo.
-- Day/night comes from your choice below, never from the pixels. Camera and time of day are partly confounded in the training photos.
+- The photo model reads the scene from the pixels only. Your day/night choice sets the time-of-day baseline shown beside it, not the photo model. On the unseen test zone this baseline was the more accurate of the two, so read the photo model as a second opinion. Camera and time of day are partly confounded in the training photos.
 - No response times were recorded in the survey, so fast random clicking could not be screened out.
 """
 
@@ -60,7 +60,7 @@ def dist_plot(dist):
 
 def run(image_path, time_of_day):
     if time_of_day not in ("day", "night"):
-        return None, "Choose day or night first: the model takes it from you, not from the photo.", ""
+        return None, "Choose day or night first: it sets the time-of-day baseline shown beside the photo model.", ""
     try:
         r = predictor().predict(image_path, night=time_of_day == "night")
     except ValueError as e:
@@ -68,6 +68,9 @@ def run(image_path, time_of_day):
     lines = [f"**Expected rating** - women {r['mean']['women']:.2f}, men {r['mean']['men']:.2f} (1-5 scale).",
              f"**Women-men difference** - men {r['gap']:+.2f} points (low reliability per photo; see limitations).",
              f"Seed-to-seed spread of the expected rating: women {r['seed_sd']['women']:.2f}, men {r['seed_sd']['men']:.2f}."]
+    if r["baseline"] is not None:
+        lines.append(f"**Time-of-day baseline** ({time_of_day} photos in the training zones) - women {r['baseline']['women']:.2f}, "
+                     f"men {r['baseline']['men']:.2f}. The photo model above ignores your day/night choice and reads the scene itself.")
     if r["unfamiliar"]:
         lines.insert(0, f"**Unfamiliar input.** This photo is further from the training photos than 95% of held-out "
                         f"campus photos were (distance {r['nn_distance']:.3f} > {r['threshold']:.3f}). Treat the numbers below with extra caution.")

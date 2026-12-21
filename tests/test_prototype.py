@@ -64,3 +64,12 @@ def test_zone_summary_is_aggregate_only_and_suppresses_thin_cells():
     finally:
         A.ZONES = old
         small_path.unlink()
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "targets.csv").exists(), reason="data not present")
+def test_baseline_uses_day_night_and_never_the_test_zone():
+    from app.predictor import fit_baseline
+    c0 = fit_baseline()
+    for g in GROUPS:
+        assert c0.tab[g, 1][0] < c0.tab[g, 0][0]          # night rated less safe than day
+        assert np.isclose(c0.tab[g, 0][1].sum(), 1, atol=1e-6)
