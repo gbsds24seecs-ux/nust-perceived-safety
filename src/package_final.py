@@ -40,17 +40,24 @@ def copytree(src: Path, dst: Path, light=False):
             shutil.copy2(p, q)
 
 
+# Public campus landmarks (Google Places names and coordinates) that define the zones and are
+# drawn on the prototype's map. They are places, not photo locations, so they are exempt.
+PUBLIC_FILES = {"campus_landmarks.csv"}
+
+
 def privacy_scan(folder: Path):
     problems = []
     for p in folder.rglob("*.csv"):
+        if p.name in PUBLIC_FILES:
+            continue
         cols = {c.lower() for c in pd.read_csv(p, nrows=0).columns}
         bad = cols & PRIVATE_COLUMNS
         if bad:
             problems.append(f"{p.relative_to(folder)}: private columns {sorted(bad)}")
     pat = re.compile(r"\b3[0-9]\.[0-9]{4,},\s*7[0-9]\.[0-9]{4,}\b")      # lat,lon pairs near Islamabad
     for p in folder.rglob("*"):
-        if p.suffix in {".md", ".csv", ".json", ".txt", ".py"} and p.is_file():
-            if pat.search(p.read_text(errors="ignore")):
+        if p.suffix in {".md", ".csv", ".json", ".txt", ".py"} and p.is_file() and p.name not in PUBLIC_FILES:
+            if pat.search(p.read_text(encoding="utf-8", errors="ignore")):
                 problems.append(f"{p.relative_to(folder)}: looks like a GPS coordinate")
     for p in folder.rglob("*"):
         if p.name.startswith(("name_mapping", "photo_meta", "sheet_export", "id_salt")):
