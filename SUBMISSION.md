@@ -36,9 +36,9 @@
 ```bash
 cd code
 pip install -r requirements.txt
-make test              # 31 tests
+make test              # 33 tests (Windows, no make: python -m pytest -q tests)
 python -m src.verify_final
-make reproduce-final   # about 1 hour on 4 CPU cores
+make reproduce-final   # about 1 hour on 4 CPU cores; writes to rebuild/, never over the shipped results
 python -m app.app      # the prototype
 ```
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.extract_embeddings_local import pad_to_square
 from src.models import GROUPS, Data, C0DayNight
@@ -29,8 +29,42 @@ def fit_baseline(data_dir: Path = ROOT / "data"):
     tz = S.load(pd.read_csv(data_dir / "manifest_public.csv"), data_dir / "splits.json")["test_zone"]
     return C0DayNight().fit(load_data(data_dir, "clip", drop_zones=(tz,)))
 
-MAX_PIXELS = 40_000_000
+MAX_PIXELS = 120_000_000   # refused above this (a 108-megapixel phone photo still loads)
+SHRINK_PIXELS = 16_000_000  # larger photos are shrunk first; the model only sees 224 x 224
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 MIN_STD = 1.5          # grey-level std (0-255) below which an input is blank; the darkest survey photo has 4.2
+
+
+def open_photo(path_or_img):
+    """Open a photo upright and in RGB; raises ValueError with a readable message.
+
+    Phones often store a photo sideways with a rotation flag (EXIF orientation) that a browser
+    applies when showing it. The flag is applied here too, so the model sees the photo the
+    way the user does. Very large photos are shrunk before decoding fully."""
+    if path_or_img is None:
+        raise ValueError("No photo was given.")
+    if isinstance(path_or_img, Image.Image):
+        im = path_or_img
+    else:
+        try:
+            im = Image.open(path_or_img)
+            if im.size[0] * im.size[1] > MAX_PIXELS:
+                raise ValueError(f"The photo is too large (over {MAX_PIXELS // 1_000_000} megapixels).")
+            if im.size[0] * im.size[1] > SHRINK_PIXELS and im.format == "JPEG":
+                im.draft("RGB", (4000, 4000))
+            im.load()
+        except Image.DecompressionBombError as e:
+            raise ValueError(f"The photo is too large (over {MAX_PIXELS // 1_000_000} megapixels).") from e
+        except (UnidentifiedImageError, OSError, SyntaxError) as e:
+            raise ValueError(f"This file could not be read as a photo ({type(e).__name__}).") from e
+    try:
+        im = ImageOps.exif_transpose(im)
+    except Exception:               # a broken orientation tag: use the stored pixels as they are
+        pass
+    if im.size[0] * im.size[1] > SHRINK_PIXELS:
+        im = im.copy()
+        im.thumbnail((4000, 4000), Image.BICUBIC)
+    return im.convert("RGB")
 
 
 class Predictor:
@@ -55,19 +89,9 @@ class Predictor:
 
     @staticmethod
     def load_image(path_or_img):
-        """Open and validate an input; raises ValueError with a readable message."""
-        if path_or_img is None:
-            raise ValueError("No photo was given.")
-        if isinstance(path_or_img, Image.Image):
-            im = path_or_img
-        else:
-            try:
-                im = Image.open(path_or_img)
-                im.load()
-            except (UnidentifiedImageError, OSError) as e:
-                raise ValueError(f"This file could not be read as a photo ({type(e).__name__}).") from e
-        if im.size[0] * im.size[1] > MAX_PIXELS:
-            raise ValueError("The photo is too large (over 40 megapixels).")
+        """Open (upright, see open_photo) and validate an input, then pad it to a square
+        exactly as in training; raises ValueError with a readable message."""
+        im = open_photo(path_or_img)
         if min(im.size) < 32:
             raise ValueError("The photo is too small to rate (under 32 pixels on a side).")
         if float(np.asarray(im.convert("L").resize((64, 64))).std()) < MIN_STD:

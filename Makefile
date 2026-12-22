@@ -1,4 +1,4 @@
-.PHONY: test reproduce-interim reproduce-final embeddings release clean
+.PHONY: test reproduce-interim reproduce-final post-freeze-checks verify embeddings release clean
 
 PY ?= python3
 DATA ?= data
@@ -30,26 +30,42 @@ embeddings:
 clean:
 	rm -rf .pytest_cache **/__pycache__
 
-# Part II: rebuilds every final number (about 1 hour on 4 CPU cores) from data/ plus, for two
-# steps, the public survey images (https://github.com/gbsds24seecs-ux/nust-safety-survey):
-#   - A5 fine-tunes on a CLIP token cache (43 MB, not shipped). Build it once with
-#     `make part2-embeddings`, which needs the images and the CLIP weights.
-#   - failure_analysis measures image properties from the images when IMAGES_DIR exists;
+# Part II: rebuilds every final number (about 1 hour on 4 CPU cores) from data/ into a NEW
+# folder, $(R)/ (default rebuild/), so the shipped results and the freeze record
+# results/final_model/frozen.json are never overwritten. Compare with: diff -r results $(R)
+#   - A5 fine-tunes on a CLIP token cache (43 MB, not shipped). It is skipped automatically
+#     unless data/embeddings/clip_b32_tokens_pre_last.npz exists (build it once with
+#     `make part2-embeddings`, which needs the public survey images and the CLIP weights).
+#   - failure_analysis measures image properties from the images when $(IMAGES) exists;
 #     otherwise it reuses the shipped results/final_dev/failure/image_properties.csv.
-# The sealed test zone is evaluated by the third command only, after the freeze (the second command).
-# The tag agreement is recomputed from both students' filled worst-50 workbooks.
+# Re-running the test-zone step here reproduces the single evaluation; it is not a new one.
+# Without make (for example on Windows), run the same commands one by one, or just the tests:
+#   python -m pytest -q tests
+R ?= rebuild
+TOKENS := $(wildcard $(DATA)/embeddings/clip_b32_tokens_pre_last.npz)
+CONFIGS ?= C0 C1 C2 C3 A1 A2 A3 A4 $(if $(TOKENS),A5,) A6 F1
 reproduce-final:
-	$(PY) -m src.harness --data $(DATA) --configs C0 C1 C2 C3 A1 A2 A3 A4 A5 A6 F1 --out results/final_dev --boot 2000 --dev-only
-	$(PY) -m src.final_model --data $(DATA) --dev results/final_dev --config C3 --out results/final_model
-	$(PY) -m src.harness --data $(DATA) --configs C0 C1 C2 C3 A1 A2 A3 A4 A5 A6 F1 --out results/final_test --boot 2000 --no-lozo
-	$(PY) -m src.failure_analysis --data $(DATA) --results results/final_dev $(if $(wildcard $(IMAGES_DIR)),--images $(IMAGES_DIR),) --out results/final_dev/failure
-	$(PY) -m src.failure_tags --review results/final_dev/failure_review --sheets Fatima=results/final_dev/failure_review/worst50_tags_Fatima.xlsx Gulwarina=results/final_dev/failure_review/worst50_tags_Gulwarina.xlsx --out results/final_dev/failure
-	$(PY) -m src.learning_curves --data $(DATA) --lam 0.01 --out results/final_dev/learning_curves
-	$(PY) -m src.rater_sensitivity --data $(DATA) --results results/final_dev --out results/final_dev/rater_sensitivity.md
-	$(PY) -m src.sensitivity --data $(DATA) --results results/final_dev --out results/final_dev/sensitivity.md
-	$(PY) -m src.zone_summary --data $(DATA) --config C3
-	$(PY) -m src.demo_selection --data $(DATA) --config C3
-	$(PY) -m src.final_figures
+	$(PY) -m src.harness --data $(DATA) --configs $(CONFIGS) --out $(R)/final_dev --boot 2000 --dev-only
+	$(PY) -m src.final_model --data $(DATA) --dev $(R)/final_dev --config C3 --out $(R)/final_model
+	$(PY) -m src.harness --data $(DATA) --configs $(CONFIGS) --out $(R)/final_test --boot 2000 --no-lozo
+	$(PY) -m src.failure_analysis --data $(DATA) --results $(R)/final_dev $(if $(wildcard $(IMAGES)),--images $(IMAGES),) --out $(R)/final_dev/failure
+	$(PY) -m src.failure_tags --review results/final_dev/failure_review --sheets Fatima=results/final_dev/failure_review/worst50_tags_Fatima.xlsx Gulwarina=results/final_dev/failure_review/worst50_tags_Gulwarina.xlsx --out $(R)/final_dev/failure
+	$(PY) -m src.learning_curves --data $(DATA) --lam 0.01 --out $(R)/final_dev/learning_curves
+	$(PY) -m src.rater_sensitivity --data $(DATA) --results $(R)/final_dev --out $(R)/final_dev/rater_sensitivity.md --configs C0 C3 $(if $(TOKENS),A5,) A6 F1
+	$(PY) -m src.sensitivity --data $(DATA) --results $(R)/final_dev --out $(R)/final_dev/sensitivity.md
+	$(PY) -m src.zone_summary --data $(DATA) --dev $(R)/final_dev --test $(R)/final_test --config C3 --out $(R)/final_model/zone_summary.csv
+	$(PY) -m src.demo_selection --data $(DATA) --test $(R)/final_test --config C3 --bundle $(R)/final_model --out $(R)/final_model/demo_set.csv
+	$(PY) -m src.final_figures --dev $(R)/final_dev --test $(R)/final_test --out $(R)/figures
+	$(MAKE) post-freeze-checks R=$(R)
+
+# Exploratory checks added after the freeze (development zones and saved predictions only).
+post-freeze-checks:
+	$(PY) -m src.epochs_check --data $(DATA) --out $(R)/final_dev/epochs_check
+	$(PY) -m src.image_audit --data $(DATA) $(if $(wildcard $(IMAGES)),--images $(IMAGES),) --out $(R)/final_dev/image_audit
+	$(PY) -m src.z4_followup --data $(DATA) --out $(R)/final_test/followup_comparisons.md
+
+# Recomputes 68 headline numbers from the shipped predictions and raw ratings (no retraining).
+verify:
 	$(PY) -m src.verify_final --data $(DATA)
 
 # A5 token cache and the other Part II embeddings (DINOv2, augmented and perturbed copies).

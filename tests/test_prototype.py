@@ -193,3 +193,27 @@ def test_pairs_cues_and_edits():
     darker = np.asarray(edit_image(p, 0.5, 1.0, 1.0, 0.0, 0.0)).mean()
     assert darker < np.asarray(same).mean()
     assert "Brightness" in cue_text(p, "day")
+
+
+def test_phone_rotation_flag_and_large_photos(tmp_path):
+    """Phones store many photos sideways with an EXIF rotation flag that the browser applies.
+    The model must see the photo upright too; large phone photos are shrunk, not refused."""
+    from app.predictor import open_photo
+    rng = np.random.default_rng(0)
+    upright = Image.fromarray(rng.integers(0, 255, (300, 200, 3), dtype=np.uint8))   # portrait
+    stored = upright.transpose(Image.Transpose.ROTATE_90)        # what the phone writes (landscape)
+    ex = Image.Exif(); ex[274] = 6                                # 6 = rotate 90 degrees clockwise to view
+    f = tmp_path / "phone.jpg"
+    stored.save(f, quality=95, exif=ex)
+    im = open_photo(str(f))
+    assert im.size == (200, 300)                                  # upright, as the browser shows it
+    big = tmp_path / "big.jpg"
+    Image.new("RGB", (8000, 6000), (90, 120, 60)).save(big, quality=70)   # 48 megapixels
+    assert max(open_photo(str(big)).size) <= 4000
+
+
+def test_edit_tab_resets_on_a_new_photo():
+    from app.app import edit_reset, upload_path
+    assert edit_reset() == (1.0, 1.0, 1.0, 0.0, 0.0, None, None, "")
+    assert upload_path({"path": "/x/y.jpg", "orig_name": "y.jpg"}) == "/x/y.jpg"
+    assert upload_path("/x/y.jpg") == "/x/y.jpg" and upload_path(None) is None

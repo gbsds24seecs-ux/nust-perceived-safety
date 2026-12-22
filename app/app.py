@@ -22,7 +22,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from app.predictor import Predictor  # noqa: E402
+from app.predictor import Predictor, open_photo  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "results" / "final_model"
@@ -100,7 +100,7 @@ def cue_reference():
 def cue_text(image_path, tod):
     from src.failure_analysis import props_of
     d, r = cue_reference()
-    pr = props_of(Image.open(image_path))
+    pr = props_of(open_photo(image_path))
     ref = d[d.time_of_day == tod]
     rows = ["| cue | this photo vs campus " + tod + " photos | link to ratings in our survey |", "|---|---|---|"]
     for c, name in CUES:
@@ -150,8 +150,18 @@ def means_plot(bars, title=""):
     return fig
 
 
+def upload_path(x):
+    """Uploaded photos reach the handlers unprocessed (preprocess=False), so an unreadable or
+    huge file gets this app's own message instead of a bare "Error" from Gradio, and the
+    phone's rotation flag is applied by open_photo. Accepts a raw upload or a plain path."""
+    if isinstance(x, dict):
+        return x.get("path")
+    return getattr(x, "path", x)
+
+
 # ------------------------------------------------------------------ tab 1: rate a photo
 def run(image_path, time_of_day):
+    image_path = upload_path(image_path)
     if time_of_day not in ("day", "night"):
         return None, "Choose day or night first."
     try:
@@ -192,6 +202,7 @@ def area_name(i, j, n):
 
 
 def explain(image_path, time_of_day):
+    image_path = upload_path(image_path)
     if time_of_day not in ("day", "night"):
         return None, "Choose day or night first."
     try:
@@ -207,7 +218,7 @@ def explain(image_path, time_of_day):
         ax.set_title(f"{g}: {r['full'][g]:.2f}", fontsize=10)
         ax.axis("off")
     cb = fig.colorbar(h, ax=axes, fraction=0.03)
-    cb.set_label("blue: area makes it look safer\nred: area makes it look less safe")
+    cb.set_label("blue: looks safer   red: looks less safe", fontsize=8)
     plt.close(fig)
     m = (r["maps"]["women"] + r["maps"]["men"]) / 2
     n = m.shape[0]
@@ -301,7 +312,7 @@ def pair_show(label):
 
 # ------------------------------------------------------------------ tab 4: edit the photo
 def edit_image(path, brightness, contrast, saturation, warmth, blur):
-    im = Image.open(path).convert("RGB")
+    im = open_photo(path)
     im = ImageEnhance.Brightness(im).enhance(brightness)
     im = ImageEnhance.Contrast(im).enhance(contrast)
     im = ImageEnhance.Color(im).enhance(saturation)
@@ -315,7 +326,12 @@ def edit_image(path, brightness, contrast, saturation, warmth, blur):
     return im
 
 
+def edit_reset():
+    return 1.0, 1.0, 1.0, 0.0, 0.0, None, None, ""
+
+
 def edit_run(path, tod, brightness, contrast, saturation, warmth, blur):
+    path = upload_path(path)
     if not path:
         return None, None, "Upload a photo or pick a demo photo first."
     if tod not in ("day", "night"):
@@ -437,8 +453,8 @@ def build():
             why = gr.Button("Why? Show what the model looks at")
             why_plot = gr.Plot(label="What the model looks at")
             why_text = gr.Markdown()
-            btn.click(run, [img, tod], [plot, text])
-            why.click(explain, [img, tod], [why_plot, why_text])
+            btn.click(run, [img, tod], [plot, text], preprocess=False)
+            why.click(explain, [img, tod], [why_plot, why_text], preprocess=False)
             # a new photo or day/night choice clears every earlier result, so numbers on screen
             # always belong to the photo and setting shown
             for w in (img, tod):
@@ -494,9 +510,12 @@ def build():
                     e_plot = gr.Plot(label="Original vs edited")
                     e_text = gr.Markdown()
             ins = [e_img, e_tod, sb, sc, ss, sw, sbl]
-            e_btn.click(edit_run, ins, [e_out, e_plot, e_text])
+            e_btn.click(edit_run, ins, [e_out, e_plot, e_text], preprocess=False)
             for s_ in (sb, sc, ss, sw, sbl):
-                s_.release(edit_run, ins, [e_out, e_plot, e_text])
+                s_.release(edit_run, ins, [e_out, e_plot, e_text], preprocess=False)
+            # a new photo resets the sliders and clears the old edited photo and scores
+            e_img.change(edit_reset, None, [sb, sc, ss, sw, sbl, e_out, e_plot, e_text])
+            e_tod.change(lambda: (None, None, ""), None, [e_out, e_plot, e_text])
             ex = examples()
             if ex:
                 gr.Examples(ex, [e_img, e_tod], label="Or start from a demo photo", examples_per_page=8)
@@ -519,4 +538,7 @@ def build():
 
 
 if __name__ == "__main__":
+    print("Loading the model. The first run downloads the CLIP weights (about 605 MB); later runs start offline.",
+          flush=True)
+    predictor()                     # load before the page opens, so the first prediction is not slow
     build().launch()
