@@ -1,7 +1,9 @@
 ---
 title: "Do women and men read the same campus differently? What photographs add to perceived-safety ratings beyond time of day"
 subtitle: "CS 419 Deep Learning — Part II, final report"
-author: "Team DL-11 · 520047 Gulwarina Muska Saleem · 504590 Fatima Nisar · NUST SEECS, BSDS-2"
+author:
+  - "Team DL-11 · NUST SEECS, BSDS-2"
+  - "520047 Gulwarina Muska Saleem · 504590 Fatima Nisar"
 date: "December 2026"
 geometry: margin=2.2cm
 fontsize: 10pt
@@ -16,11 +18,11 @@ header-includes:
 
 ## 1. Problem, users and research question
 
-Perceived safety decides where people walk, and it is not the same for everyone. Existing perceived-safety datasets (Place Pulse and successors) rate street imagery of large foreign cities with one pooled score per image, which makes the question "do women and men read the same place differently?" unanswerable by construction. Our intended users are campus planners and student-welfare offices who want to know *which kinds of places* feel unsafe and to whom — not a route-safety authority.
+Perceived safety decides where people walk, and it is not the same for everyone. **Related work.** Place Pulse collected pairwise "which looks safer?" judgements of street-view images from large Western and Asian cities and trained CNNs to predict one pooled score per image [1]; most later work keeps that single score. SPECS [2] collected street-view ratings, including safety, from 1,000 people across countries and showed that perception varies with demographics including gender, so group differences in perceived safety are known to exist. Our models build on CLIP [3] and DINOv2 [4] features and use the squared earth mover's distance loss of Hou, Yu and Samaras [5] for ordinal rating distributions. What is new here is narrower: **phone photographs of one Pakistani university campus, by day and at night, rated on an absolute 1–5 scale, with a separate rating distribution for women and for men predicted for every photo, and a sealed held-out zone.** Our intended users are campus planners and student-welfare offices who want to know *which kinds of places* feel unsafe and to whom — not a route-safety authority.
 
 The interim asked whether predicting separate rating distributions for women and men, with an ordinal loss, generalises to unseen campus zones better than a single score. The interim also found that a four-number day/night baseline beat every image model. The final phase therefore sharpens the question into one that cannot be answered by writing code:
 
-> **What do campus photographs add to women's and men's perceived-safety rating distributions beyond time of day — and does a group-aware, partial-pooling model with an ordinal loss use that information better than simpler alternatives on a geographically unseen zone?**
+> **What do campus photographs add to women's and men's perceived-safety rating distributions beyond time of day — and does a group-aware, partial-pooling model with an ordinal loss use that information better than simpler alternatives on an unseen zone (a held-out group of campus locations)?**
 
 Hypotheses (pre-registered, Amendments 1–5): **H1** women rate lower than men, more so at night; **H2** the group-aware model beats the single-score model on the gap without hurting either group's ranking; **H3** squared EMD beats cross-entropy; and, new in Amendment 5, **RQ6** whether images carry ranking information within day and within night, and **RQ7** whether the limit is the frozen features or the amount of data.
 
@@ -36,13 +38,13 @@ The dataset is ours; full documentation is in `DATASHEET.md`. In brief:
 | Manifest version / hash | `bd6187bb70f4` / `a975fb2a612c719f` |
 | Frozen split file sha256 | `99b903fe…8643b3e` |
 
-About 1,070 phone photographs were reduced to 612 by hash de-duplication, removal by eye of 116 unusable frames (indoor, identifiable person, screenshots), and removal of 44 blurred or black night photos on 12 December before any rating was analysed (Amendment 4). Zones are assigned by nearest landmark from GPS; 46 photos without GPS were placed by eye and flagged. Raters saw the same 900-px, EXIF-free pixels the model embeds.
+About 1,070 phone photographs were reduced to 612 by hash de-duplication, removal by eye of 116 unusable frames (indoor, identifiable person, screenshots), and removal of 44 blurred or black night photos on 12 December before any rating was analysed (Amendment 4). Zones are assigned by nearest landmark from GPS; 46 photos without GPS were placed by eye and flagged. Raters saw the same 900-px, EXIF-free pixels the model embeds. A later audit of all 612 photos (`results/final_dev/image_audit/`) found what these removals missed: 2 indoor photos, 46 portrait photos saved with black side bars, and many night photos with some motion blur. Removing all of them from the development zones leaves every conclusion unchanged (C3 − C0 EMD +0.098 and +0.085, both intervals above zero; H1 unchanged); the frozen data were not edited.
 
 The survey (12–14 December) showed one photo at a time on a 1–5 scale ("If you were walking alone here, how safe would you feel?"), with exactly 30 day and 30 night photos per rater and never both photos of one location. Exclusions: one research-team test rater (R0) and two raters who failed both attention checks (R2). Response times were not recorded, so the pre-registered speed rules R3 and R6 are inactive — a lost quality check that we state rather than hide. Every development image has at least 10 ratings per group (median 32.5 women, 26 men).
 
-**Measurement quality sets the ceiling.** Split-half reliability (Spearman–Brown, 200 repetitions) gives noise ceilings of 0.959 (women), 0.932 (men) and only **0.308 for the per-image gap** on development zones; on Z4 alone, 0.962, 0.935 and 0.405 (`results/final_test/noise_ceiling_Z4.json`). Group means are measured well; which places have the larger gap is barely measurable at ~30 raters per group.
+**Measurement quality sets the ceiling.** Split-half reliability (Spearman–Brown, 200 repetitions) gives noise ceilings of 0.959 (women), 0.932 (men) and only **0.308 for the per-image gap** on development zones; on Z4 alone, 0.962, 0.935 and 0.405 (`results/final_test/noise_ceiling_Z4.json`). Group means are measured well; which places have the larger gap is barely measurable at about 30 raters per group.
 
-**Leakage prevention.** The zone is the split unit; a location's photos travel together. Z4 was chosen from zone counts alone before the survey opened and declared in a file uploaded to Drive at 12:20 on 14 December. `src/harness.py --dev-only` drops Z4 rows when the manifest is read, and a spy test fails if any Z4 id reaches any data object or output. Leakage checks: 0 locations straddle splits, 0 duplicate ids, no test–development embedding pair above cosine 0.985 (max 0.957). Augmented and perturbed copies exist only for development images and inherit their original's zone.
+**Leakage prevention.** The zone is the split unit; a location's photos travel together. Z4 was chosen from zone counts alone before the survey opened and declared in a file uploaded to Drive at 12:20 on 14 December. `src/harness.py --dev-only` drops Z4 rows when the manifest is read, and a spy test fails if any Z4 id reaches any data object or output. Leakage checks: 0 locations straddle splits, 0 duplicate ids, no test–development embedding pair above cosine 0.985 (max 0.957). Zones are groups of landmark neighbourhoods, not separate areas: their patches touch, and three of Z4's four landmarks are 100–121 m from a development landmark, so Z4 tests unseen *locations* on the same campus rather than a distant part of it (`DATASHEET.md`, Zones). Augmented and perturbed copies exist only for development images and inherit their original's zone.
 
 **A data check prompted by the failure review.** Several daytime photos in the worst-50 set have observed means near 2, which looked implausible. We checked for a data fault: the survey labels 1 as "very unsafe" and 5 as "very safe"; day photos average 3.49 (women) and 4.04 (men) against 2.37 and 3.01 at night; image brightness correlates with the mean rating at r = 0.71; and the survey code takes the recorded id from the same manifest entry as the displayed photo. The low daytime ratings are genuine: only 6 of 275 development day photos average below 2.5; 4 of the 6 come from one isolated, tree-covered, empty area of Z5 (the others are in Z1 and Z6), and each was rated by 52–69 people (30–44 women, 21–29 men).
 
@@ -62,11 +64,11 @@ C3 standardises the frozen 512-d CLIP ViT-B/32 embedding on the training fold, p
 
 $$\mathrm{logits}^{(g)} = W_s h + b_s + W_g h + b_g,\qquad \mathcal{L}=\sum_g \mathcal{L}_{\mathrm{sqEMD}}(p^{(g)},q^{(g)}) + \lambda\sum_g\lVert W_g\rVert_F^2 .$$
 
-Only the residual weights $W_g$ are penalised; the residual biases $b_g$ are not. So $\lambda\to\infty$ leaves a shared head plus a per-group constant offset (the groups may differ by a fixed shift of the logits, but not in how they respond to the image), and $\lambda=0$ gives a shared trunk with unconstrained group heads. The baselines bracket this from outside rather than being its limits: A1 has one head and no group term at all, A3 separate trunks and heads, C2 a single mean score. $\lambda$ therefore controls how far the groups' *image-dependent* responses may diverge, which is the quantity under study (loosely, a Gaussian prior on $W_g$; squared EMD is not a log-likelihood, so the reading is only heuristic). $\lambda$ is chosen by LOZO on development zones only (C3: 0.01). Training: AdamW, lr $10^{-3}$, weight decay $10^{-4}$, 300 full-batch epochs, 5 seeds averaged.
+Only the residual weights $W_g$ are penalised; the residual biases $b_g$ are not. So $\lambda\to\infty$ leaves a shared head plus a per-group constant offset (the groups may differ by a fixed shift of the logits, but not in how they respond to the image), and $\lambda=0$ gives a shared trunk with unconstrained group heads. The baselines bracket this from outside rather than being its limits: A1 has one head and no group term at all, A3 separate trunks and heads, C2 a single mean score. $\lambda$ therefore controls how far the groups' *image-dependent* responses may diverge, which is the quantity under study (loosely, a Gaussian prior on $W_g$; squared EMD is not a log-likelihood, so the reading is only heuristic). $\lambda$ is chosen by LOZO on development zones only (C3: 0.01). Training: AdamW, lr $10^{-3}$, weight decay $10^{-4}$, 300 full-batch epochs with no early stopping (§7.5 shows this was too long), 5 seeds averaged.
 
 ### 3.3 Why this is not a standard transfer-learning application
 
-The backbone is frozen **as a control**: it makes A1–A3 clean one-change tests of our three additions (group conditioning, ordinal loss, parameter sharing). The contribution is the target (per-group ordinal distributions), the partial-pooling head whose two limits are our own baselines, a dataset with a sealed zone, and a measurement claim made against a noise ceiling. A5 then performs the controlled adaptation experiment the handout asks for: it unfreezes the last CLIP block.
+The backbone is frozen **as a control**: it makes A1–A3 clean one-change tests of our three additions (group conditioning, ordinal loss, parameter sharing). The contribution is the target (per-group ordinal distributions), the partial-pooling head, a dataset with a sealed zone, and a measurement claim made against a noise ceiling. A5 then performs the controlled adaptation experiment the handout asks for: it unfreezes the last CLIP block.
 
 ### 3.4 New configurations in Part II (Amendment 5, written before any result)
 
@@ -79,7 +81,7 @@ Non-square photos are padded with their own mean colour, never centre-cropped. R
 
 ## 4. Experimental protocol
 
-Configurations: **C0** per-group day/night mean distribution · **C1** brightness regression · **C2** CLIP→MLP→one score · **C3** proposed · **A1** no group conditioning · **A2** cross-entropy · **A3** independent group networks · **A4** DINOv2 · **A5** fine-tuned block · **A6** augmentation · **F1** anchored fix. Each ablation changes exactly one thing relative to C3.
+Configurations: **C0** per-group day/night mean distribution · **C1** brightness regression · **C2** CLIP→MLP→one score · **C3** proposed · **A1** no group conditioning · **A2** cross-entropy · **A3** independent group networks · **A4** DINOv2 · **A5** fine-tuned block · **A6** augmentation · **F1** anchored fix. Each ablation makes one design change relative to C3, with $\lambda$ retuned for each model (A2 chose 1.0, A4 0.1, the rest 0.01); A5 also adds 8 epochs of joint training and uses 3 seeds.
 
 Leave-one-zone-out over the five development zones; $\lambda$ tuned for every C3-family model over $\{0, 0.001, 0.01, 0.1, 1\}$ by mean LOZO EMD; 5 seeds (A5: 3) with seed-averaged predictions; 2,000 location-level bootstrap resamples, paired across configurations. Rater-aware bootstrap and the no-GPS subset are sensitivity analyses. The whole development run reproduces the interim's C0–A3 numbers exactly (`results/final_dev/results.md`).
 
@@ -87,19 +89,21 @@ Leave-one-zone-out over the five development zones; $\lambda$ tuned for every C3
 
 Pooled out-of-fold, seed-averaged, 95 % location bootstrap (`results/final_dev/results.md`):
 
-| config | EMD women | EMD men | Spearman women | Spearman men | gap MAE |
+| config | EMD women | EMD men | Spearman women (pooled / within-zone) | Spearman men (pooled / within-zone) | gap MAE |
 |---|---|---|---|---|---|
-| **C0** day/night mean | **0.458** [0.43, 0.48] | **0.486** [0.46, 0.51] | 0.619 | 0.594 | **0.249** |
-| C1 brightness | — | — | 0.666 | 0.629 | 0.248 |
-| C2 single score | — | — | 0.631 | 0.612 | 0.607 |
-| **C3** proposed | 0.531 [0.50, 0.56] | 0.549 [0.52, 0.58] | 0.641 | 0.595 | 0.290 |
-| A1 no group | 0.586 | 0.633 | 0.637 | 0.614 | 0.607 |
-| A2 cross-entropy | 0.548 | 0.564 | 0.639 | 0.606 | 0.275 |
-| A3 independent | 0.540 | 0.566 | 0.638 | 0.594 | 0.343 |
-| A4 DINOv2 | 0.514 | 0.528 | 0.660 | 0.623 | 0.273 |
-| A5 fine-tune | 0.517 | 0.539 | 0.648 | 0.598 | 0.290 |
-| **A6** augmentation | **0.497** [0.47, 0.52] | **0.526** [0.50, 0.56] | **0.669** | 0.622 | 0.280 |
-| F1 anchored | 0.529 | 0.546 | 0.647 | 0.600 | 0.296 |
+| **C0** day/night mean | **0.458** [0.43, 0.48] | **0.486** [0.46, 0.51] | 0.619 / **0.662** | 0.594 / **0.617** | **0.249** |
+| C1 brightness | — | — | 0.666 / 0.483 | 0.629 / 0.452 | 0.248 |
+| C2 single score | — | — | 0.631 / 0.468 | 0.612 / 0.464 | 0.607 |
+| **C3** proposed | 0.531 [0.50, 0.56] | 0.549 [0.52, 0.58] | 0.641 / 0.476 | 0.595 / 0.436 | 0.290 |
+| A1 no group | 0.586 | 0.633 | 0.637 / 0.477 | 0.614 / 0.463 | 0.607 |
+| A2 cross-entropy | 0.548 | 0.564 | 0.639 / 0.475 | 0.606 / 0.444 | 0.275 |
+| A3 independent | 0.540 | 0.566 | 0.638 / 0.498 | 0.594 / 0.434 | 0.343 |
+| A4 DINOv2 | 0.514 | 0.528 | 0.660 / 0.491 | 0.623 / 0.456 | 0.273 |
+| A5 fine-tune | 0.517 | 0.539 | 0.648 / 0.491 | 0.598 / 0.450 | 0.290 |
+| **A6** augmentation | **0.497** [0.47, 0.52] | **0.526** [0.50, 0.56] | **0.669** / 0.514 | 0.622 / 0.497 | 0.280 |
+| F1 anchored | 0.529 | 0.546 | 0.647 / 0.504 | 0.600 / 0.431 | 0.296 |
+
+Pooled Spearman correlates all out-of-fold predictions at once; within-zone Spearman (the interim's headline) is the mean of the five per-zone correlations. They disagree in an instructive way: pooling adds between-zone variation that image models pick up, so A6 looks better than C0 pooled (0.669 vs 0.619 for women) but C0 is far ahead within zones (0.662 vs 0.514). We lead with pooled metrics because EMD, the pre-registered primary metric, is pooled, and show both so neither view is hidden; on both, no image model reaches C0 on EMD.
 
 Paired differences (A minus B):
 
@@ -107,21 +111,21 @@ Paired differences (A minus B):
 |---|---|---|---|---|---|
 | C3 − C2 (H2) | — | — | +0.010 [−0.01, +0.03] | −0.017 [−0.04, +0.00] | **−0.317** [−0.35, −0.28] |
 | C3 − A1 (H2) | **−0.055** | **−0.084** | +0.004 | **−0.019** [−0.04, −0.00] | **−0.317** |
-| C3 − A2 (H3) | **−0.017** [−0.02, −0.01] | **−0.015** [−0.02, −0.01] | +0.002 | −0.011 | +0.014 |
+| C3 − A2 (H3) | **−0.017** [−0.02, −0.01] | **−0.015** [−0.02, −0.01] | +0.002 | −0.011 | **+0.014** [+0.00, +0.03] |
 | C3 − A3 | **−0.008** | **−0.017** | +0.003 | +0.000 | **−0.053** |
-| C3 − A4 | +0.017 [−0.01, +0.04] | +0.021 [−0.01, +0.05] | −0.019 | −0.029 | +0.016 |
+| C3 − A4 | +0.017 [−0.01, +0.04] | +0.021 [−0.01, +0.05] | −0.019 | −0.029 | **+0.016** [+0.00, +0.03] |
 | C3 − A5 | **+0.014** [+0.01, +0.02] | **+0.009** [+0.00, +0.01] | −0.007 | −0.003 | −0.001 |
-| C3 − A6 | **+0.034** [+0.02, +0.05] | **+0.023** [+0.01, +0.04] | **−0.028** [−0.05, −0.00] | **−0.028** [−0.05, −0.00] | +0.009 |
+| C3 − A6 | **+0.034** [+0.02, +0.05] | **+0.023** [+0.01, +0.04] | **−0.028** [−0.05, −0.00] | **−0.028** [−0.05, −0.00] | **+0.009** [+0.00, +0.02] |
 | F1 − C3 | −0.003 [−0.01, +0.01] | −0.003 [−0.01, +0.01] | +0.006 | +0.005 | +0.006 |
-| C3 − C0 | **+0.073** [+0.05, +0.09] | **+0.063** [+0.04, +0.08] | +0.022 | +0.000 | +0.040 |
+| C3 − C0 | **+0.073** [+0.05, +0.09] | **+0.063** [+0.04, +0.08] | +0.022 | +0.000 | **+0.040** [+0.03, +0.05] |
 
 Bold intervals exclude zero.
 
 **H1 holds:** men rate the same places +0.594 [+0.567, +0.622] higher, and +0.087 [+0.033, +0.140] more at night (504 images). **H2** holds against C2 (gap error −0.317) but fails half its criterion against A1, where men's Spearman falls by 0.019 with an interval below zero; much of the gap gain is learning a constant offset (the unpenalised residual bias $b_g$, §3.2), since C2 and A1 predict a zero gap by construction. **H3** holds modestly. Within the C3 family, group conditioning, the ordinal loss and partial pooling each lower EMD.
 
-**Part II ablations.** A6 is the clearest effect: augmentation lowers EMD for both groups (intervals clear of zero) and raises Spearman for both (intervals just clear of zero). A5 helps a little on EMD. A4 is within noise of C3 on every pooled metric. **F1 fails its adoption rule** (both EMD intervals cross zero), so **C3 remains the final model**, as pre-declared. C0 remains the strongest configuration on EMD and per-group MAE.
+**Part II ablations.** A6 is the clearest effect: augmentation lowers EMD for both groups (intervals clear of zero) and raises Spearman for both (intervals just clear of zero). A5 helps a little on EMD. A4 (DINOv2) is within noise of C3 on EMD and Spearman but has a smaller gap error (+0.016, interval above zero), and it ranks photos best within a time of day (§7.2). **F1 fails its adoption rule** (both EMD intervals cross zero), so **C3 remains the final model**, as pre-declared. C0 remains the strongest configuration on EMD and per-group MAE.
 
-The interim ridge probe (`results/interim/feature_probe.md`) showed a ridge model on CLIP reaching about the same within-zone ranking as C3, so C3's weakness lies in the features at this sample size, not in a training fault.
+The interim ridge probe (`results/interim/feature_probe.md`) showed a ridge model on CLIP reaching about the same within-zone ranking as C3, which points to the features. Training length matters too: an exploratory check after the freeze (§7.5) shows that 300 epochs over-train every head on these features, so part of C3's EMD deficit is a training choice, not only the features.
 
 ## 6. The single test-zone evaluation (Z4)
 
@@ -146,9 +150,9 @@ Noise ceilings on Z4: 0.962 (women), 0.935 (men), 0.405 (gap).
 | F1 − C3 | **+0.014** [+0.00, +0.03] | +0.006 [−0.01, +0.02] |
 | C3 − A2 | −0.017 [−0.04, +0.00] | **−0.030** [−0.05, −0.01] |
 
-![EMD and Spearman with 95% location-bootstrap intervals, development zones (top) and the single Z4 run (bottom). The dotted line marks C0's EMD for women.](figures/fig_models.png)
+![EMD and Spearman with 95% location-bootstrap intervals, development zones (top) and the single Z4 run (bottom). The dotted line marks C0's EMD for women.](figures/fig_models.png){width=88%}
 
-What replicated on unseen data: **H1** (Z4 alone: gap +0.588 [+0.530, +0.646], night − day +0.199 [+0.092, +0.307]); C0 is still the best model and C3 is significantly worse than it; **augmentation (A6) and fine-tuning (A5) still improve C3** on EMD for both groups; F1 still does not help. What did not replicate cleanly: H3 holds only for men on Z4, and partial pooling's EMD advantage over A3 holds only for men. We report these as observed. After this single run nothing was changed; any further analysis on Z4 is exploratory.
+What replicated on unseen data: **H1** (Z4 alone: gap +0.588 [+0.530, +0.646], night − day +0.199 [+0.092, +0.307]). **H2 holds on Z4**: C3's gap error is −0.320 [−0.40, −0.24] lower than both C2 and A1, and neither group's Spearman falls (C3 − C2: +0.016 [−0.01, +0.04] women, −0.005 [−0.05, +0.03] men; C3 − A1: +0.023 [+0.00, +0.05], +0.001 [−0.03, +0.03]). **H3 holds by its "at least one group" rule**, through men (EMD −0.030 [−0.05, −0.01]; women −0.017 [−0.04, +0.00]). C0 has the best point estimate on every metric and C3 is significantly worse than it; A6 is not significantly worse (A6 − C0 EMD +0.015 [−0.02, +0.05] women, +0.035 [0.00, +0.07] men, an interval touching zero; computed afterwards from the saved predictions, `results/final_test/followup_comparisons.md`), unlike on development zones where both intervals exclude zero; **augmentation (A6) and fine-tuning (A5) still improve C3** on EMD for both groups; F1 still does not help. What did not replicate cleanly: H3 holds only for men on Z4, and partial pooling's EMD advantage over A3 holds only for men. We report these as observed. After this single run nothing was changed; any further analysis on Z4 is exploratory.
 
 ### 6.1 Is the limit the features or the data? (RQ7)
 
@@ -161,7 +165,7 @@ Learning curves (`results/final_dev/learning_curves/`) retrain C0 and C3 on 25�
 | 75 % | 0.529 | 0.032 | 0.538 |
 | 100 % | 0.540 | 0.060 | 0.540 |
 
-More locations of the kind we have do not help C3: within-time ranking stays between 0.03 and 0.08 and EMD does not fall. Below 100 % each seed draws a different subset, so the seed average behaves like a bagged ensemble and flatters the small fractions; even allowing for that, there is no upward trend to extrapolate. More raters per image lower EMD a little. Read together with A5 (small gain from adapting the backbone) and A6 (the largest gain, from more varied views of the same places), the limit is less "too few locations" than "frozen CLIP features that mostly encode darkness", which §7 tests directly.
+More locations of the kind we have do not help C3: within-time ranking stays between 0.03 and 0.08 and EMD does not fall. Below 100 % each seed draws a different subset, so the seed average behaves like a bagged ensemble and flatters the small fractions; even allowing for that, there is no upward trend to extrapolate. More raters per image lower EMD a little. Read together with A5 (small gain from adapting the backbone) and A6 (the largest gain, from more varied views of the same places), the limit is less "too few locations" than "frozen CLIP features that mostly encode darkness", which §7 tests directly. One caution: C3 doing *better* with 25 % of locations also fits over-training (a smaller set reaches the same 300 epochs with fewer effective updates per image), which §7.5 confirms.
 
 ## 7. Failure and error analysis
 
@@ -184,7 +188,7 @@ Errors are concentrated at night and in dark photos, and they are shared with C0
 
 ### 7.2 Root cause 1: the model relies on global brightness
 
-![Within a time of day, almost no configuration ranks photos better than chance. Development zones, location bootstrap.](figures/fig_within_tod.png)
+![Within a time of day, almost no configuration ranks photos better than chance. Development zones, location bootstrap.](figures/fig_within_tod.png){width=88%}
 
 If images carried information beyond time of day, a model should rank photos *within* day and *within* night. They barely do (this analysis is exploratory in origin; Amendment 5 item 5):
 
@@ -197,13 +201,13 @@ If images carried information beyond time of day, a model should rank photos *wi
 
 After removing zone × day/night means from both predictions and ratings, C3's residual correlation is +0.09 [−0.00, +0.18] for women and +0.06 [−0.03, +0.15] for men; **A4 reaches +0.19 [+0.10, +0.28] and +0.14 [+0.05, +0.24]**, and A6 +0.14 [+0.05, +0.22] for women. So there is real but small image signal beyond darkness, CLIP's frozen features capture little of it, and DINOv2 captures more — especially at night — even though DINOv2 does not win on the pooled metrics.
 
-**Perturbation test** (diagnostic copies, never used in training; `robustness.csv`). Darkening a photo to 60 % lowers C3's predicted rating by 0.19 (women) and 0.21 (men) on average, and by 0.27 for *daytime* photos: a darkened daytime scene is read as night. C0 cannot shift (it uses the recorded label). Brightening raises night predictions by about 0.1. Darkness is a legitimate cue (raters were asked to imagine walking there at the time shown, and brightness correlates with the mean rating at r = 0.71), so the failure is not that the model uses it but that it uses little *besides* it: within a time of day it barely ranks photos (table above), and a darkened day photo is treated like a night photo. The declared fix F1, which anchors on the day/night table, halves the darkening shift (−0.09 women, −0.10 men, against C3's −0.19 and −0.21) even though it missed its EMD adoption rule (§7.5).
+**Perturbation test** (diagnostic copies, never used in training; `robustness.csv`). Darkening a photo to 60 % lowers C3's predicted rating by 0.19 (women) and 0.21 (men) on average, and by 0.27 for *daytime* photos: a darkened daytime scene moves about a quarter of the way towards a night rating (C3's day-to-night difference is 1.12 for women and 1.03 for men). C0 cannot shift (it uses the recorded label). Brightening raises night predictions by about 0.1. Darkness is a legitimate cue (raters were asked to imagine walking there at the time shown, and brightness correlates with the mean rating at r = 0.71), so the failure is not that the model uses it but that it uses little *besides* it: within a time of day it barely ranks photos (table above), and darkening alone pushes a day photo part of the way towards night. The declared fix F1, which anchors on the day/night table, halves the darkening shift (−0.09 women, −0.10 men, against C3's −0.19 and −0.21) even though it missed its EMD adoption rule (§7.5).
 
-![A6 moves less than C3 under every perturbation.](figures/fig_robustness.png)
+![A6 moves less than C3 under every perturbation.](figures/fig_robustness.png){width=62%}
 
 ### 7.3 Root cause 2: isolation in daylight
 
-This is a **hypothesis that our data neither confirm nor rule out.** The worst daytime errors are photos the model rated near 4 that raters rated near 2: empty, tree-covered spots, 4 of the 6 lowest from one area of Z5. Our reading is that the model has learned "daylight = fairly safe" and frozen CLIP features do not separate an empty, enclosed spot from a pleasant open one at this sample size. The tags do not support it independently (isolation kappa −0.32; the only agreed `sparse_isolated` image is a night photo), and the measurable signal below is again brightness-related. A measurable version of this holds on all development images: among daytime photos, the dimmest quartile (shaded, enclosed scenes) has higher error, +0.088 [+0.007, +0.176] MAE. Image clutter and glare proxies show no daytime effect.
+This is a **hypothesis that our data neither confirm nor rule out.** The worst daytime errors are photos the model rated near 4 that women rated near 2 (2.00–2.23; men rated the same six photos 2.76–3.04): empty, tree-covered spots, 4 of the 6 lowest from one area of Z5. Our reading is that the model has learned "daylight = fairly safe" and frozen CLIP features do not separate an empty, enclosed spot from a pleasant open one at this sample size. The tags do not support it independently (isolation kappa −0.32; the only agreed `sparse_isolated` image is a night photo), and the measurable signal below is again brightness-related. A measurable version of this holds on all development images: among daytime photos, the dimmest quartile (shaded, enclosed scenes) has higher error, +0.088 [+0.007, +0.176] MAE. Image clutter and glare proxies show no daytime effect.
 
 ### 7.4 Worst-50 review
 
@@ -222,11 +226,13 @@ We each tagged the 50 development images with the largest C3 error independently
 
 **Physical tags are reliable; interpretive tags are not.** Lighting tags reach moderate-to-substantial agreement, and the image measurements match them: luminance separates "low illumination" from the rest with AUC 0.94, sharpness separates the (few) agreed blur cases with AUC 0.94. The interpretive tags — isolation, ambiguity, cue mismatch — show no agreement at all: two people from the same campus, looking at the same photos, did not agree on which scenes looked isolated or misleading. **Deviation from the pre-registration:** Amendment 5 said disagreements would be reconciled by discussion; we did not hold that discussion. Instead a tag counts only where both of us marked it, every disagreement is listed in `tag_disagreements.csv`, and counts are reported both ways (both, either), so the rule is mechanical and reproducible from the two shipped sheets (`DECISIONS.md` D-Y).
 
-This is a finding, not just a weakness. It mirrors the survey: per-image *mean* ratings are reliable (ceilings above 0.93), but the subtler per-image quantity, the women–men gap, is not (0.31). The agreed tags confirm root cause 1 (21 of 50 worst errors are agreed low-illumination night photos, all at night). Root cause 2 (daytime isolation) rests on the error strata and the luminance test in §7.3, not on the tags, because the isolation tag itself was not reproducible between us.
+This is a finding, not just a weakness. It mirrors the survey: per-image *mean* ratings are reliable (ceilings above 0.93), but the subtler per-image quantity, the women–men gap, is not (0.31). The agreed tags are consistent with root cause 1 (21 of 50 worst errors are agreed low-illumination night photos, all at night), but darkness explains the day/night split of errors, not which night photos fail: among night photos the darkest quarter does *not* have higher error (−0.042 [−0.152, +0.065] MAE, `proxy_tests.csv`). Root cause 2 (daytime isolation) rests on the error strata and the luminance test in §7.3, not on the tags, because the isolation tag itself was not reproducible between us.
 
 ### 7.5 Improvement, experimentally validated
 
-We pre-declared one fix, F1 (anchor on the day/night distribution, learn only the residual), because the failure pattern said the model spent its capacity rediscovering day/night. It did not meet its adoption rule on development data (EMD −0.003 [−0.01, +0.01] for both groups), and on Z4 it was slightly worse (women +0.014 [+0.00, +0.03]). We report it as a **null result**.
+We pre-declared one fix, F1 (anchor on the day/night distribution, learn only the residual), because the failure pattern said the model spent its capacity rediscovering day/night. It did not meet its adoption rule on development data (EMD −0.003 [−0.01, +0.01] for both groups), and on Z4 it was slightly worse (women +0.014 [+0.00, +0.03]). As declared, it is not adopted.
+
+**Why F1 failed: training length (exploratory, after the freeze).** F1 starts exactly at C0, so an F1 that ends worse than C0 must have trained away from its starting point. Every trained model uses 300 full-batch epochs with no early stopping, and $\lambda$ penalises only the group heads, not the shared head, so it cannot stop this. We re-ran C3 and F1 on the development zones only (`src/epochs_check.py`, `results/final_dev/epochs_check/`), choosing the number of epochs for each held-out zone from the other four zones alone. With the epochs chosen this way, F1 improves on its 300-epoch version by −0.075 [−0.092, −0.056] (women) and −0.063 [−0.082, −0.044] (men), and **matches C0 without beating it** (−0.004 [−0.010, +0.002], −0.003 [−0.009, +0.002]); the chosen length was always the shortest tried (5 epochs), i.e. F1 helps only by staying at C0. C3 with chosen epochs (10–50) also improves (−0.024, −0.026) but stays clearly worse than C0 (+0.049 [+0.031, +0.068], +0.037 [+0.021, +0.053]). So the main conclusion stands — no image model beats the day/night table — but F1's failure was largely over-training rather than a property of the anchoring idea, and the 300-epoch setting also inflates C3's deficit. This fits two other results: A6 (more varied training views) is the largest gain, and C3 does better with 25 % of locations. C3 stays frozen and Z4 was not re-run.
 
 The improvement that the evidence supports is **augmentation (A6)**, which targets the overfitting signature seen in the interim (adding CLIP to day/night made ridge *worse*) and the brightness reliance above: on development zones it lowers EMD versus C3 by 0.034 (women) and 0.023 (men), raises Spearman by 0.028 for both, is less sensitive to every perturbation, and is better calibrated (calibration error 0.034–0.039 vs 0.048). **It replicated on the unseen zone:** on Z4, EMD falls by 0.050 [0.02, 0.08] and 0.068 [0.04, 0.10]. Fine-tuning the last block (A5) helps less but also replicates (−0.030 and −0.029 on Z4). A6 was a pre-registered ablation, not the declared fix, so we do not relabel it after the fact: C3 stays the frozen final model, and A6 is reported as the configuration the evidence favours for future work. Neither A5 nor A6 beats C0 on Z4.
 
@@ -238,29 +244,31 @@ One finding sharpens how H1 should be read: **the night widening survives centri
 
 ## 8. Working prototype
 
-`python -m app.app` launches a local Gradio app ("SafeScape", CPU only) with six tabs. **Rate a photo**: the user uploads any photo and states day or night; the app returns C3's women's and men's five-category distributions and expected ratings, the C0 day/night baseline beside them (C3 has no time-of-day input, and on Z4 that baseline was the stronger model, §6), and the survey result when the photo is one of the 612 survey photos. **Demo photos**: the rule-chosen Z4 photos under Day and Night headings, each beside its survey rating. **Same place, day and night**: the 18 matched pairs, with survey and C3 evaluation predictions (out-of-fold or the single Z4 run) for both photos. **Edit the photo**: brightness, contrast, colour, warmth and blur edits, showing how C3 reacts to an edited image (not what a real change on campus would do; the unfamiliar flag stays on). **Campus map**: zone-level observed and predicted means (women, men, gap; day / night / all) over a bundled OpenStreetMap base map, shading the 150 m around each zone's landmarks under the datasheet's zone rule, greying out any zone–time cell under 10 photos, with no photo locations. **How to use**: instructions and limits, kept off the working pages.
+`python -m app.app` launches a local Gradio app ("SafeScape", CPU only) with six tabs. **Rate a photo**: the user uploads any photo and states day or night; the app returns C3's women's and men's five-category distributions and expected ratings, the C0 day/night baseline beside them (C3 has no time-of-day input, and on Z4 that baseline was the stronger model, §6), and the survey result when the photo is one of the 612 survey photos. **Demo photos**: the rule-chosen Z4 photos under Day and Night headings, each beside its survey rating. **Same place, day and night**: the 18 matched pairs (nearby views of the same spot; some pairs are not taken from exactly the same point), with survey and C3 evaluation predictions (out-of-fold or the single Z4 run) for both photos. **Edit the photo**: brightness, contrast, colour, warmth and blur edits, showing how C3 reacts to an edited image (not what a real change on campus would do; the unfamiliar flag stays on). **Campus map**: zone-level observed and predicted means (women, men, gap; day / night / all) over a bundled OpenStreetMap base map, shading the 150 m around each zone's landmarks under the datasheet's zone rule, greying out any zone–time cell under 10 photos, with no photo locations. **How to use**: instructions and limits, kept off the working pages.
 
 - **Unseen inputs.** The final model never trained on Z4. The demo set is fixed by rule (`results/final_model/demo_set.csv`): 10 seeded random Z4 photos (5 day, 5 night) plus the 3 best and 3 worst predictions, shown beside observed ratings. The 15 demo photos ship with the app as clickable examples, so the demo needs no network once the CLIP weights are cached; examiners may pick any Z4 photo or upload a new one.
 - **Unfamiliar-input flag.** Mean cosine distance to the 5 nearest training embeddings, threshold 0.183 = 95th percentile of held-out-zone distances on development folds. It fires on 0 of 108 Z4 photos (`unfamiliar_on_Z4.json`), and on both non-photo attention-check screens (0.32) and a synthetic gradient (0.19) (`unfamiliar_checks.json`); a blank or single-colour frame is rejected as an error rather than scored.
 - **Why this rating.** A "Why?" button draws an occlusion map for women and men: each of the 7 × 7 cells (the 32-px patches CLIP ViT-B/32 sees) is filled with the photo's mean colour in turn and C3 is re-run; the map shows how much hiding each area changes the expected rating (about 1–1.5 s on CPU). A one-line summary names the areas that raise and lower the prediction most, and three measured scene cues (brightness, visual detail, sharpness) are shown as percentiles among development photos of the same time of day, each with its within-time Spearman correlation with the mean rating (all |r| at most 0.21). It explains what the model responds to, not why raters rated as they did, and it complements the dataset-level root causes in §7.
 - **Efficiency.** Median end-to-end latency 58 ms (p95 63 ms), 4-core CPU, 50 runs (`latency.json`).
-- **Reliability.** Unreadable, empty, blank or tiny files return a clear error, never a score; outputs are deterministic; a new photo or day/night choice clears earlier results; tests check distributions sum to 1, padding, zone suppression, the occlusion map, the pairs and edits, and that the manifest hash is the same under Windows line endings (`tests/test_prototype.py`).
+- **Reliability.** Unreadable, empty, blank or tiny files return a clear error, never a score; phone photos are turned upright using their rotation flag, as the browser shows them; photos up to 120 megapixels are shrunk rather than refused; the model loads at start-up; outputs are deterministic; a new photo or day/night choice clears earlier results; tests check distributions sum to 1, padding, zone suppression, the occlusion map, the pairs and edits, and that the manifest hash is the same under Windows line endings (`tests/test_prototype.py`).
 
 ## 9. Limitations and ethics
 
 - **Perceived safety is not safety.** Nothing here measures crime or danger, and the app must not be used to choose routes. The zone view is labelled accordingly and shows aggregates only.
 - **One campus, one convenience sample** of 601 raters over three days; the per-image gap is close to the measurement floor (ceiling 0.31 on development, 0.41 on Z4).
 - **Confounds.** Only 18 locations have day and night photos, all from different phones, so time of day and camera are partly confounded. No response times were recorded.
-- **Z4 is one zone.** It is a genuine held-out test, but a single zone cannot show generalisation to other campuses.
+- **Z4 is one zone.** It is a genuine held-out test, but a single zone cannot show generalisation to other campuses. Zones are groups of landmark neighbourhoods whose patches touch, so Z4 tests unseen locations on the same campus, not a distant area.
+- **Training length.** All trained models used 300 epochs without early stopping; §7.5 shows this was too long. Development numbers for the trained models are therefore pessimistic, and the frozen C3 is not the best-trained version of itself.
+- **Image quality.** 2 indoor photos, 46 photos with black side bars and many softly blurred night photos remain in the frozen set (DATASHEET); removing them does not change the conclusions.
 - **Privacy.** No GPS, capture times, filenames or rater identities are released; raters gave only gender. Original photographs are never released.
 
 ## 10. Conclusion
 
-We built an original dataset, a group-aware ordinal model and a sealed evaluation, and the honest answer to our question is: **photographs add little beyond time of day at this scale, and what they add, frozen CLIP mostly misses.** Women rate the campus lower than men and the gap widens at night, on development zones and again on the unseen zone. The proposed partial-pooling model works as designed within its family (group conditioning, the ordinal loss and pooling each help), but a four-number day/night table beats it on unseen data. The failure analysis explains why — a measured reliance on global brightness, and (as a hypothesis) blindness to daytime isolation — and the one intervention that consistently helped, augmentation, replicated on the sealed zone without closing the gap to the baseline.
+We built an original dataset, a group-aware ordinal model and a sealed evaluation, and the honest answer to our question is: **photographs add little beyond time of day at this scale, and what they add, frozen CLIP mostly misses.** Training each model for less time narrows but does not close the gap to the day/night table. Women rate the campus lower than men and the gap widens at night, on development zones and again on the unseen zone. The proposed partial-pooling model works as designed within its family (group conditioning, the ordinal loss and pooling each help), but a four-number day/night table beats it on unseen data. The failure analysis explains why — a measured reliance on global brightness, over-training of every head (exploratory, §7.5), and (as a hypothesis) blindness to daytime isolation — and the one intervention that consistently helped, augmentation, replicated on the sealed zone without closing the gap to the baseline.
 
 ## 11. Reproducibility
 
-Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. `make test` runs 31 tests. `make reproduce-final` rebuilds the development and test results, failure analysis, tag agreement (from both shipped worst-50 workbooks), learning curves, figures and prototype bundle from `data/` plus, for two steps, the public survey images: A5 needs a CLIP token cache built by `make part2-embeddings` (43 MB, not shipped), and the failure analysis measures image properties from the images when present and otherwise reuses the shipped `image_properties.csv`. The other embeddings are shipped; `make part2-embeddings` re-extracts them. `src.verify_final` recomputes 68 headline numbers from the saved predictions and raw ratings (it does not retrain). On first run the prototype downloads the CLIP weights from Hugging Face (if the download stalls, set `HF_HUB_DISABLE_XET=1`). Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
+Repository: <https://github.com/gbsds24seecs-ux/nust-perceived-safety>, tagged `v1.0-final`. Python 3.12 or newer. `make test` runs 33 tests (on Windows, without `make`: `python -m pytest -q tests`). `make reproduce-final` writes into a new `rebuild/` folder, never over the shipped results or the freeze record, and rebuilds the development and test results, failure analysis, tag agreement (from both shipped worst-50 workbooks), learning curves, figures and prototype bundle from `data/` plus, for two steps, the public survey images: A5 needs a CLIP token cache built by `make part2-embeddings` (43 MB, not shipped; A5 is skipped without it), and the failure analysis measures image properties from the images when present and otherwise reuses the shipped `image_properties.csv`. The other embeddings are shipped; `make part2-embeddings` re-extracts them. `src.verify_final` recomputes 68 headline numbers from the saved predictions and raw ratings (it does not retrain). On first start the prototype downloads the CLIP weights (about 605 MB) from Hugging Face (if the download stalls, set `HF_HUB_DISABLE_XET=1`). The exploratory post-freeze checks (§7.5 training length, the image audit and the Z4 follow-up intervals) run with `make post-freeze-checks`. Checkpoints, configurations, seeds, the frozen-model hash and every amendment are included.
 
 ## 12. Disclosure of AI assistance
 
@@ -281,3 +289,12 @@ No written feedback on the interim submission was received. Dataset changes sinc
 | Prototype, report and submission package | **lead** | supporting |
 
 Both of us can explain and modify every part; the split above is who led each part.
+
+## References
+
+1. A. Dubey, N. Naik, D. Parikh, R. Raskar and C. A. Hidalgo. Deep learning the city: quantifying urban perception at a global scale. *ECCV*, 2016. arXiv:1608.01769.
+2. M. Quintana, Y. Gu, X. Liang, Y. Hou, K. Ito, Y. Zhu, M. Abdelrahman and F. Biljecki. Global urban visual perception varies across demographics and personalities. arXiv:2505.12758, 2025.
+3. A. Radford, J. W. Kim, C. Hallacy et al. Learning transferable visual models from natural language supervision. *ICML*, 2021.
+4. M. Oquab, T. Darcet, T. Moutakanni et al. DINOv2: learning robust visual features without supervision. *Transactions on Machine Learning Research*, 2024. arXiv:2304.07193.
+5. L. Hou, C.-P. Yu and D. Samaras. Squared earth mover's distance-based loss for training deep neural networks. arXiv:1611.05916, 2016.
+
