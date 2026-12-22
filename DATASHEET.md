@@ -30,11 +30,11 @@ This datasheet was written for the interim submission of a CS 419 semester proje
 | Ratings (after exclusions) | 35,976 |
 | Raters (after exclusions) | 601 — 336 women, 265 men |
 
-Each instance is one photograph of an outdoor location on the NUST H-12 campus, with a zone label, a day/night label, a location id, an optional pair id, and — as targets — the distribution of 1–5 safety ratings given to it by women and by men separately.
+Each instance is one photograph of a location on the NUST H-12 campus (all outdoors except one indoor lobby and one view into a building from an open entrance; see *Image-quality audit* below), with a zone label, a day/night label, a location id, an optional pair id, and — as targets — the distribution of 1–5 safety ratings given to it by women and by men separately.
 
 ### Zones
 
-Zones are six coarse areas of campus. They are the unit of the train/test split (§7), so their sizes matter.
+Zones are six groups of locations, each defined by its campus landmarks (a photo joins the zone of its nearest landmark within 150 m, otherwise Z6). They are the unit of the train/test split (§7), so their sizes matter. **They are not separate, contiguous areas:** each zone is a set of patches around its landmarks, and patches of different zones touch. Three of Z4's four landmarks are 100–121 m from a development-zone landmark (the fourth is 232 m away), so some Z4 photos may have been taken close to development photos. Photo-level distances cannot be computed from the released files (GPS is withheld). No copied views cross the split: the highest test–development embedding similarity is 0.957, below the 0.985 duplicate threshold. Z4 is therefore best described as a held-out group of locations, not a geographically separate part of campus.
 
 | Zone | Locations | Photos | Day | Night | Pairs | Role |
 |---|---|---|---|---|---|---|
@@ -73,19 +73,19 @@ About 1,070 files were gathered from the team's phones and shared folders. Curat
 |---|---|---|
 | Collected | ~1,070 | — |
 | Exact duplicates removed | — | identical SHA-256 of file bytes |
-| Excluded by eye (`excluded_v5.csv`) | **116** | indoor scenes, an identifiable person in frame, screenshots, edited `IMG_E` duplicates, and unusable photographs with no GPS |
+| Excluded by eye (`excluded_v5.csv`) | **116** | indoor scenes (two were missed; see the audit below), an identifiable person in frame, screenshots, edited `IMG_E` duplicates, and unusable photographs with no GPS |
 | Blurry or black night photographs removed (`removed_blurry_night_v7.csv`) | **44** | 42 motion-blurred or out of focus (many shot through a car window), 2 entirely black |
 | **Final dataset** | **612** | — |
 
-The blur removal was done on **12 December at about 15:30**, by eye, over all 331 night photographs then in the set, and **before any survey rating had been analysed**. Dark-but-sharp night photographs were deliberately kept: darkness is signal here, blur is not. Removing those 44 images is what changed the manifest hash to `a975fb2a612c719f`; the split was declared against that hash (§7).
+The blur removal was done on **12 December at about 15:30**, by eye, over all 331 night photographs then in the set, and **before any survey rating had been analysed**. Dark-but-sharp night photographs were deliberately kept: darkness is signal here, blur is not. The removal took out the clearly unusable frames, not every soft one: **many of the remaining night photos still show some motion blur** (for example `7fa4264651`, `19f0da95fb`, `0ca9e6e3b1`). Removing those 44 images is what changed the manifest hash to `a975fb2a612c719f`; the split was declared against that hash (§7).
 
 **Identifiers.** Each image id is derived from a hash of the original file, so ids are stable across re-runs. Original filenames, the name mapping, and the salt used for rater pseudonyms stay in private storage and are not released (§8).
 
-**Published copies.** The images raters saw — and the images the model embeds — are resized to 900 px on the long side and re-encoded as JPEG quality 70 with all EXIF, including GPS, stripped. All 612 are published in the public survey repository. 8 of the 612 are portrait; the rest are landscape.
+**Published copies.** The images raters saw — and the images the model embeds — are resized to 900 px on the long side and re-encoded as JPEG quality 70 with all EXIF, including GPS, stripped. All 612 are published in the public survey repository. 8 of the 612 files are portrait; the rest are landscape files, but 46 of those are portrait photos saved with black bars on both sides (see below).
 
-**Portrait share** (reported as required by Amendment 2): 8 of 612 photographs are portrait, 1.3%. All 8 are **day** photographs, and they fall in Z4 (4) and Z5 (4); no night photograph is portrait, and Z1, Z2, Z3 and Z6 have none. The protocol asked for landscape framing, so these are the eight departures from it.
+**Portrait share** (reported as required by Amendment 2): 8 of 612 photographs are portrait, 1.3%. All 8 are **day** photographs, and they fall in Z4 (4) and Z5 (4); no night photograph is portrait, and Z1, Z2, Z3 and Z6 have none. The protocol asked for landscape framing, so these are eight departures from it. That count is of file shape only: the image-quality audit below found another **46 portrait photos saved as landscape files with black side bars** (30 day, 16 night; 28 of them in Z6, 5 in Z4). Raters saw these bars and the model embeds them.
 
-**Embedding preprocessing.** Photographs are padded to a square with the image's own mean RGB colour before resizing to 224×224, rather than centre-cropped. Centre-cropping a portrait photograph would discard the top and bottom of the frame, which is often exactly where the lighting and the sky are. Padding with the image's mean colour rather than black avoids making portrait photographs look darker than they are, which matters because brightness is one of our baselines.
+**Embedding preprocessing.** Photographs are padded to a square with the image's own mean RGB colour before resizing to 224×224, rather than centre-cropped. Centre-cropping a portrait photograph would discard the top and bottom of the frame, which is often exactly where the lighting and the sky are. Padding with the image's mean colour rather than black avoids making portrait photographs look darker than they are, which matters because brightness is one of our baselines. This does not help the 46 photos that already carry black side bars in the file itself (above); for those, the bars are part of what raters saw. Cropping the bars from two demo photos raised C3's predictions by 0.12–0.16, so the bars do affect the model; the sensitivity run below shows they do not change the conclusions.
 
 ---
 
@@ -250,3 +250,19 @@ The 612 images themselves stay in the public survey repository, which the README
 **A check made in Part II.** Some daytime photos have low observed ratings (near 2). We confirmed this is not a data fault: the survey scale reads 1 = very unsafe, 5 = very safe; day photos average higher than night photos (3.49 vs 2.37 for women, development zones); brightness correlates with the mean rating at r = 0.71; and the survey records the id from the same manifest entry as the photo shown. Only 6 of 275 development day photos average below 2.5; 4 of the 6 are empty, tree-covered, isolated spots in one part of Z5 (the others are in Z1 and Z6), and each was rated by 52-69 people (30-44 women, 21-29 men).
 
 **Maintenance.** The dataset is frozen. If an error is found, the fix will be recorded as a dated amendment in `PREREGISTRATION.md` and in `DECISIONS.md`, with a new manifest hash, and results will be re-run rather than patched.
+
+### Image-quality audit (Part II, after the freeze)
+
+A review of the final package found photos that the statements above had said were removed. We counted them across all 612 photos with fixed rules (`src/image_audit.py`; results in `results/final_dev/image_audit/`), and left the frozen dataset unchanged:
+
+| kind | count | rule |
+|---|---|---|
+| portrait photo saved with black side bars | 46 (30 day, 16 night) | both side edges near-black, each over 5 % of the width |
+| indoor | 2 | CLIP zero-shot ranking, top 30 viewed by eye: `168681e7ba` (an indoor lobby, in Z4 and in the demo set) and `453970b176` (a view into a building from an open entrance) |
+| night photo in the lowest sharpness quartile | 72 | a reproducible stand-in for "visibly blurred", not an exact list |
+| any of the above | 117 of 612 | |
+
+**Sensitivity (development zones).** Removing all 97 flagged development photos and retraining C3 and C0 by leave-one-zone-out leaves every conclusion unchanged: C0 still beats C3 on EMD for both groups (C3 − C0 +0.098 [+0.074, +0.122] women, +0.085 [+0.059, +0.108] men, against +0.073 and +0.063 with all photos), and H1 holds (gap +0.592, night widening +0.104, against +0.594 and +0.087).
+
+**People and number plates.** Photos with an identifiable person were excluded by eye. Small, distant people remain in a few photos (for example the seated people in `3800ee4f70`); faces are not recognisable at the published 900-px size. One display copy in the prototype (`app/examples/pairs/e23ec68c52.jpg`) showed a partly readable car number plate; the plate is blurred in that copy.
+
