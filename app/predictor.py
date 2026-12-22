@@ -39,7 +39,7 @@ class Predictor:
         import open_clip
         import torchvision.transforms as T
         self.b = torch.load(bundle_dir / "bundle.pt", weights_only=False)
-        self.unf = json.loads((bundle_dir / "unfamiliar.json").read_text())
+        self.unf = json.loads((bundle_dir / "unfamiliar.json").read_text(encoding="utf-8"))
         if self.b["embedding"] != "clip":
             raise SystemExit("the prototype supports CLIP-based final models only")
         model, _, pre = open_clip.create_model_and_transforms("ViT-B-32-quickgelu", pretrained="openai")
@@ -47,10 +47,11 @@ class Predictor:
         norm = [t for t in pre.transforms if isinstance(t, T.Normalize)][0]
         self.tf = T.Compose([T.Resize((224, 224), interpolation=T.InterpolationMode.BICUBIC), T.ToTensor(), norm])
         torch.set_grad_enabled(False)
+        self.c0, self.c0_error = None, None
         try:
             self.c0 = fit_baseline()
-        except (OSError, SystemExit, KeyError):
-            self.c0 = None          # data folder not present: the photo model still works
+        except (OSError, SystemExit, KeyError, ValueError) as e:   # the photo model still works
+            self.c0_error = f"{type(e).__name__}: {e}"
 
     @staticmethod
     def load_image(path_or_img):

@@ -31,7 +31,7 @@ import pandas as pd
 def manifest_hash(manifest: pd.DataFrame) -> str:
     """Hash of the image list and its zone/location assignment (order-independent)."""
     cols = ["image_id", "location_id", "zone", "time_of_day"]
-    s = manifest[cols].astype(str).sort_values("image_id").to_csv(index=False)
+    s = manifest[cols].astype(str).sort_values("image_id").to_csv(index=False, lineterminator="\n")
     return hashlib.sha256(s.encode()).hexdigest()[:16]
 
 
@@ -53,7 +53,7 @@ def declare(manifest: pd.DataFrame, test_zone: str, reason: str, out: Path, rati
     if out.exists():
         if not force:
             raise SystemExit(f"{out} already exists; the test zone is locked. Use --force only with a written reason.")
-        log = json.loads(out.read_text()).get("history", []) + [json.loads(out.read_text())]
+        log = json.loads(out.read_text(encoding="utf-8")).get("history", []) + [json.loads(out.read_text(encoding="utf-8"))]
     if ratings_path and Path(ratings_path).exists() and not force:
         raise SystemExit("ratings already exist: the test zone must be chosen before any ratings are seen")
     dev = sorted(z for z in set(manifest.zone) if z != test_zone)
@@ -64,12 +64,12 @@ def declare(manifest: pd.DataFrame, test_zone: str, reason: str, out: Path, rati
          "declared_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
          "forced": bool(force), "history": log}
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(d, indent=1))
+    out.write_text(encoding="utf-8", newline="\n", data=json.dumps(d, indent=1))
     return d
 
 
 def load(manifest: pd.DataFrame, splits_path: Path) -> dict:
-    d = json.loads(Path(splits_path).read_text())
+    d = json.loads(Path(splits_path).read_text(encoding="utf-8"))
     h = manifest_hash(manifest)
     if h != d["manifest_hash"]:
         raise SystemExit(f"manifest changed since the split was declared ({h} != {d['manifest_hash']})")

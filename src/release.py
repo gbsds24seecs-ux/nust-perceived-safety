@@ -48,7 +48,7 @@ def pseudonym(value: str, salt: str, prefix: str, n=10) -> str:
 
 def build(d: Path, out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    salt = (d / "id_salt.txt").read_text().strip()
+    salt = (d / "id_salt.txt").read_text(encoding="utf-8").strip()
     man = pd.read_csv(d / "manifest.csv")
 
     sizes = man.groupby("location_id").size()
@@ -105,7 +105,7 @@ def build(d: Path, out: Path):
         leaked = PRIVATE_COLUMNS & set(df.columns)
         if leaked:
             raise SystemExit(f"{name} would leak private columns: {sorted(leaked)}")
-        df.to_csv(out / name, index=False)
+        df.to_csv(out / name, index=False, lineterminator="\n")
         print(f"{name}: {len(df)} rows, {len(df.columns)} columns, "
               f"sha256 {hashlib.sha256((out / name).read_bytes()).hexdigest()[:16]}")
 
@@ -113,7 +113,7 @@ def build(d: Path, out: Path):
     assert long.rater.nunique() == clean.rater_id.nunique(), "rater pseudonym collision"
     from src import splits as S
     h = S.manifest_hash(pub)
-    assert h == json.loads((d / "splits.json").read_text())["manifest_hash"], \
+    assert h == json.loads((d / "splits.json").read_text(encoding="utf-8"))["manifest_hash"], \
         f"released manifest hashes to {h}, not the value in the frozen split declaration"
     print(f"released manifest hash {h} matches the frozen split declaration")
     priv = pd.read_csv(d / "targets.csv").set_index("image_id")

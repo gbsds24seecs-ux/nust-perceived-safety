@@ -42,10 +42,10 @@ def _despine(ax):
 
 def figure1(data: Path, results: Path, out: Path):
     man = pd.read_csv(find(data, *MANIFEST))
-    sp = json.loads((data / "splits.json").read_text())
+    sp = json.loads((data / "splits.json").read_text(encoding="utf-8"))
     man = man[man.zone.isin(sp["dev_zones"])]
     t = pd.read_csv(data / "targets.csv").set_index("image_id").loc[man.image_id]
-    rep = json.loads((results / "report.json").read_text())["h1"]
+    rep = json.loads((results / "report.json").read_text(encoding="utf-8"))["h1"]
     night = (man.time_of_day == "night").values
     w, m = t.mean_women.values, t.mean_men.values
     gap = m - w
@@ -97,7 +97,7 @@ def figure1(data: Path, results: Path, out: Path):
 
 def figure2(data: Path, results: Path, out: Path):
     lozo = pd.read_csv(results / "lozo_metrics.csv")
-    rep = json.loads((results / "report.json").read_text())
+    rep = json.loads((results / "report.json").read_text(encoding="utf-8"))
     nc = rep["noise_ceiling"]
     order = [c for c in ["C0", "C1", "C2", "C3", "A1", "A2", "A3"] if c in set(lozo.config)]
     agg = lozo.groupby("config")

@@ -103,7 +103,7 @@ def run(data_dir: Path, lam: float, out: Path, seeds):
                 print(f"  {curve} {frac} {c}", flush=True)
     df = pd.DataFrame(rows)
     out.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out / "learning_curves.csv", index=False)
+    df.to_csv(out / "learning_curves.csv", index=False, lineterminator="\n")
     plot(df, out)
     return df
 

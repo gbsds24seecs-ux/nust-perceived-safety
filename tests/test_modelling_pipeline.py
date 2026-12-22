@@ -17,7 +17,7 @@ def campus(tmp_path_factory):
     d = tmp_path_factory.mktemp("synth")
     build(d, n_raters=220, per_rater=60, seed=3)
     raters, rr, _ = parse(pd.read_csv(d / "sheet_export.csv", dtype=str), "test")
-    raters.to_csv(d / "raters.csv", index=False); rr.to_csv(d / "ratings.csv", index=False)
+    raters.to_csv(d / "raters.csv", index=False, lineterminator="\n"); rr.to_csv(d / "ratings.csv", index=False)
     splits.declare(pd.read_csv(d / "manifest.csv"), "Z4", "test", d / "splits.json")
     ratings.run(d, d / "manifest.csv", reps=20)
     return d
@@ -60,7 +60,7 @@ def test_targets_are_distributions(campus):
 def test_h1_recovers_planted_night_gap(campus):
     d = harness.load_data(campus, "clip")
     h = harness.h1_analysis(d, n=200)
-    truth = json.loads((campus / "truth.json").read_text())
+    truth = json.loads((campus / "truth.json").read_text(encoding="utf-8"))
     assert h["night_minus_day"]["ci95"][0] > 0                       # night gap larger, CI excludes 0
     assert abs(h["gap_night"]["estimate"] - truth["mean_gap_night"]) < 0.1
 
@@ -116,7 +116,7 @@ def test_dev_only_mode_never_touches_the_test_zone(campus, tmp_path, monkeypatch
     of them. Outputs are checked too, so a test-zone image cannot reach a table or a figure.
     """
     man = pd.read_csv(campus / "manifest.csv")
-    d_split = json.loads((campus / "splits.json").read_text())
+    d_split = json.loads((campus / "splits.json").read_text(encoding="utf-8"))
     test_ids = set(man.image_id[man.zone == d_split["test_zone"]])
     assert test_ids, "fixture must have a non-empty test zone"
 
@@ -142,7 +142,7 @@ def test_dev_only_mode_never_touches_the_test_zone(campus, tmp_path, monkeypatch
     preds_out = pd.read_csv(out / "dev_oof_predictions.csv")
     assert not set(preds_out.image_id) & test_ids
     assert (out / "dev_metrics.csv").exists() and not (out / "test_metrics.csv").exists()
-    assert "test zone sealed" in (out / "results.md").read_text()
+    assert "test zone sealed" in (out / "results.md").read_text(encoding="utf-8")
     # every development image got an out-of-fold prediction
     dev_ids = set(man.image_id[man.zone != d_split["test_zone"]])
     assert set(preds_out.image_id) == dev_ids & set(preds_out.image_id)

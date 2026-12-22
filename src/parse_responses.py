@@ -72,8 +72,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     raters, ratings, stats = parse(pd.read_csv(a.csv, dtype=str), a.mode)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    raters.to_csv(out / "raters.csv", index=False)
-    ratings.to_csv(out / "ratings.csv", index=False)
+    raters.to_csv(out / "raters.csv", index=False, lineterminator="\n")
+    ratings.to_csv(out / "ratings.csv", index=False, lineterminator="\n")
     print(json.dumps(stats, indent=1))
     if len(raters):
         print(raters.groupby("gender")["completed"].agg(["count", "sum"]).rename(columns={"count": "raters", "sum": "completed"}))

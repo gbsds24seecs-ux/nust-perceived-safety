@@ -41,7 +41,7 @@ TAGS = [
 
 
 def select_worst(data_dir: Path, preds_path: Path, n=N_WORST) -> pd.DataFrame:
-    split = json.loads((data_dir / "splits.json").read_text())
+    split = json.loads((data_dir / "splits.json").read_text(encoding="utf-8"))
     test_zone = split["test_zone"]
     d = load_data(data_dir, "clip", drop_zones=(test_zone,))
     assert test_zone not in set(d.zone), "test zone reached the failure review"
@@ -141,7 +141,7 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     df = select_worst(Path(a.data), Path(a.preds))
-    df.to_csv(out / "worst50.csv", index=False)
+    df.to_csv(out / "worst50.csv", index=False, lineterminator="\n")
     for r in a.raters:
         write_workbook(df, Path(a.images), out / f"worst50_tags_{r}.xlsx", r)
     print(f"{len(df)} images, error {df.error.min():.3f}-{df.error.max():.3f}; zones {df.zone.value_counts().to_dict()}")

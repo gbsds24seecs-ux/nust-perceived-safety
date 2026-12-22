@@ -107,12 +107,12 @@ def build(out: Path, n_raters=445, per_rater=60, share_women=0.45, seed=0):
     np.savez_compressed(out / "emb_dinov2.npz", ids=df.image_id.values, X=dino, encoder="STUB-dinov2")
 
     priv_cols = ["image_id", "location_id", "loc_code", "zone", "time_of_day", "phone_type", "brightness_mean"]
-    df[priv_cols].assign(notes="SYNTHETIC").to_csv(out / "manifest.csv", index=False)
-    df.to_csv(out / "truth.csv", index=False)
+    df[priv_cols].assign(notes="SYNTHETIC").to_csv(out / "manifest.csv", index=False, lineterminator="\n")
+    df.to_csv(out / "truth.csv", index=False, lineterminator="\n")
     pub = {"version": hashlib.sha256(df.image_id.str.cat().encode()).hexdigest()[:12], "n_images": len(df),
            "images": [dict(id=r.image_id, loc=r.loc_code, zone=r.zone, tod=r.time_of_day, src=f"images/{r.image_id}.jpg")
                       for r in df.itertuples()]}
-    (out / "manifest.json").write_text(json.dumps(pub, indent=1))
+    (out / "manifest.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(pub, indent=1))
 
     # survey: the real browser allocation code, then honest + bad raters
     seqs = allocate_with_node(out / "manifest.json", n_raters, per_rater, "SYN")
@@ -124,12 +124,12 @@ def build(out: Path, n_raters=445, per_rater=60, share_women=0.45, seed=0):
         return 1 + int(np.searchsorted(CUTS, z + lenient + rng.normal(0, NOISE_SD)))
 
     sheet = make_sheet_rows(seqs, rate, rng, share_women, 10, LENIENCY_SD)
-    pd.DataFrame(sheet).to_csv(out / "sheet_export.csv", index=False)
+    pd.DataFrame(sheet).to_csv(out / "sheet_export.csv", index=False, lineterminator="\n")
     truth = dict(seed=seed, n_images=len(df), n_locations=int(df.location_id.nunique()), n_raters=n_raters,
                  per_rater=per_rater, share_women=share_women, cuts=CUTS.tolist(), leniency_sd=LENIENCY_SD,
                  noise_sd=NOISE_SD, mean_gap_day=float(df[df.time_of_day == "day"].true_gap.mean()),
                  mean_gap_night=float(df[df.time_of_day == "night"].true_gap.mean()))
-    (out / "truth.json").write_text(json.dumps(truth, indent=1))
+    (out / "truth.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(truth, indent=1))
     return df, truth
 
 

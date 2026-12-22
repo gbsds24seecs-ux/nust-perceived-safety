@@ -100,15 +100,15 @@ def main(argv=None):
     out = Path(a.out)
     (out / "photos_raw").mkdir(parents=True, exist_ok=True)
     cols = ["file", "phone", "time", "lat", "lon", "compass", "brightness", "zone", "time_of_day", "spot_id", "flags"]
-    d[cols].to_csv(out / "photo_meta.csv", index=False)
+    d[cols].to_csv(out / "photo_meta.csv", index=False, lineterminator="\n")
     d[["file", "drive_id", "sha256", "spot_id", "photo_name"]].rename(columns={"file": "original_file"}) \
-        .to_csv(out / "name_mapping.csv", index=False)
+        .to_csv(out / "name_mapping.csv", index=False, lineterminator="\n")
     for _, r in d.iterrows():
         dst = out / "photos_raw" / r.file
         if dst.exists() or dst.is_symlink():
             dst.unlink()
         os.symlink(os.path.abspath(Path(a.orig) / f"{r.drive_id}.bin"), dst)
-    with open(out / "photos_raw" / "photo_log.csv", "w", newline="") as f:
+    with open(out / "photos_raw" / "photo_log.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["location_id", "zone", "time_of_day", "photographer", "phone", "filename", "notes"])
         for _, r in d.iterrows():

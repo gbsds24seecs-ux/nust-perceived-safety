@@ -73,7 +73,7 @@ def main():
                 im.save(out / fn, "JPEG", quality=88, exif=exif)
                 rows.append({"location_id": loc, "zone": z, "time_of_day": tod, "photographer": "placeholder",
                              "phone": phone, "filename": fn, "notes": "PLACEHOLDER"})
-    with open(out / "photo_log.csv", "w", newline="") as f:
+    with open(out / "photo_log.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     print(f"wrote {len(rows)} placeholder photos for {k} locations to {out}")
 

@@ -51,7 +51,7 @@ def main(argv=None):
     for k, (passed, detail) in res.items():
         L.append(f"| {LABELS.get(k, k)} | {'PASS' if passed else 'FAIL'} | {detail or '-'} |")
     L += ["", f"**{'All checks pass.' if ok else 'A CHECK FAILED.'}**", ""]
-    Path(a.out).write_text("\n".join(L))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(L))
     for k, (passed, detail) in res.items():
         print(f"{'PASS' if passed else 'FAIL'}  {k}: {detail}")
     print("wrote", a.out)

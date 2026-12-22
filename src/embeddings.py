@@ -50,7 +50,7 @@ def stub_encode(img: Image.Image) -> np.ndarray:
 
 
 def stub(site: Path, out: Path):
-    man = json.loads((site / "manifest.json").read_text())
+    man = json.loads((site / "manifest.json").read_text(encoding="utf-8"))
     ids = [im["id"] for im in man["images"]]
     X = np.stack([stub_encode(Image.open(site / im["src"])) for im in man["images"]]).astype(np.float32)
     np.savez_compressed(out, ids=np.array(ids), X=X, encoder="STUB pixel statistics", manifest=man["version"])

@@ -63,23 +63,26 @@ def demean(x, keys):
 
 
 # ---------------------------------------------------------------- image properties
+def props_of(im):
+    """Cheap, documented measurements of one image (PIL), used as proxies for the failure tags
+    and shown as scene cues in the prototype."""
+    im = im.convert("L")
+    w, h = im.size
+    small = np.asarray(im.resize((300, int(300 * h / w))), dtype=np.float32) / 255
+    gy, gx = np.gradient(small)
+    grad = np.hypot(gx, gy)
+    lap = (np.roll(small, 1, 0) + np.roll(small, -1, 0) + np.roll(small, 1, 1) + np.roll(small, -1, 1) - 4 * small)[1:-1, 1:-1]
+    return {"portrait": int(h > w),
+            "luminance": float(small.mean()),
+            "saturated_frac": float((small > 0.96).mean()),          # glare / backlight
+            "dynamic_range": float(np.percentile(small, 99) - np.percentile(small, 1)),
+            "sharpness": float(lap.var()),                           # low = blur
+            "edge_density": float((grad > 0.08).mean())}             # clutter
+
+
 def image_props(ids, images: Path):
-    """Cheap, documented image measurements used as proxies for the failure tags."""
-    rows = []
-    for i in ids:
-        im = Image.open(images / f"{i}.jpg").convert("L")
-        w, h = im.size
-        small = np.asarray(im.resize((300, int(300 * h / w))), dtype=np.float32) / 255
-        gy, gx = np.gradient(small)
-        grad = np.hypot(gx, gy)
-        lap = (np.roll(small, 1, 0) + np.roll(small, -1, 0) + np.roll(small, 1, 1) + np.roll(small, -1, 1) - 4 * small)[1:-1, 1:-1]
-        rows.append({"image_id": i, "portrait": int(h > w),
-                     "luminance": float(small.mean()),
-                     "saturated_frac": float((small > 0.96).mean()),          # glare / backlight
-                     "dynamic_range": float(np.percentile(small, 99) - np.percentile(small, 1)),
-                     "sharpness": float(lap.var()),                           # low = blur
-                     "edge_density": float((grad > 0.08).mean())})            # clutter
-    return pd.DataFrame(rows)
+    """props_of for every image id in the published survey images folder."""
+    return pd.DataFrame([{"image_id": i, **props_of(Image.open(images / f"{i}.jpg"))} for i in ids])
 
 
 # ---------------------------------------------------------------- sections
@@ -278,7 +281,7 @@ def main(argv=None):
     assert tz not in set(d.zone)
     preds, dists = load_preds(res / "dev_oof_predictions.csv", d.ids)
     configs = [c for c in ["C0", "C1", "C2", "C3", "A1", "A2", "A3", "A4", "A5", "A6", "F1"] if c in preds]
-    hp = {c: {v["param"]: v["chosen"]} for c, v in json.loads((res / "report.json").read_text())["tuning"].items()}
+    hp = {c: {v["param"]: v["chosen"]} for c, v in json.loads((res / "report.json").read_text(encoding="utf-8"))["tuning"].items()}
 
     md = ["# Failure, robustness and calibration analysis - development zones only", "",
           f"Test zone {tz} is not read. Every prediction is a pooled, seed-averaged out-of-fold prediction "
@@ -288,7 +291,7 @@ def main(argv=None):
     # C0 is a constant within each time of day inside a fold, so its within-time ranking would
     # only reflect fold-to-fold offsets; it is left out of this section.
     wt = within_tod(d, preds, [c for c in configs if c != "C0"])
-    wt.to_csv(out / "within_time_of_day.csv", index=False)
+    wt.to_csv(out / "within_time_of_day.csv", index=False, lineterminator="\n")
     md += ["## 1. Ranking within day and within night (exploratory in origin, Amendment 5 item 5)", "",
            "C0 is omitted: it predicts one value per time of day, so it cannot rank images within a time of day.", "",
            "| config | group | day | night | day, zone-demeaned | night, zone-demeaned |", "|---|---|---|---|---|---|"]
@@ -312,9 +315,9 @@ def main(argv=None):
             raise SystemExit("pass --images <survey images folder>: no image_properties.csv to reuse")
         props = pd.read_csv(shipped)
         props = props.set_index("image_id").loc[d.ids].reset_index()
-    props.to_csv(out / "image_properties.csv", index=False)
+    props.to_csv(out / "image_properties.csv", index=False, lineterminator="\n")
     df, tabs = stratify(d, preds[a.reference], props, a.reference)
-    df.to_csv(out / f"residuals_{a.reference}.csv", index=False)
+    df.to_csv(out / f"residuals_{a.reference}.csv", index=False, lineterminator="\n")
     md += [f"## 2. Where {a.reference} errs (mean absolute error of the predicted mean rating, averaged over groups)", ""]
     for col, t in tabs.items():
         md += [f"**By {col.replace('_', ' ')}**", "", f"| {col} | n | MAE [95% CI] | women | men |", "|---|---|---|---|---|"]
@@ -327,7 +330,7 @@ def main(argv=None):
 
     # 3
     pt = proxy_tests(df)
-    pt.to_csv(out / "proxy_tests.csv", index=False)
+    pt.to_csv(out / "proxy_tests.csv", index=False, lineterminator="\n")
     md += ["## 3. Measurable image properties behind the failure tags", "",
            "Each tag that has a measurable proxy is tested on all development images: MAE of the flagged quartile "
            "minus the rest. Testing within day and within night separately checks the proxy is not just darkness.", "",
@@ -338,7 +341,7 @@ def main(argv=None):
 
     # 4
     rb = robustness(data_dir, d, d_split, hp, [c for c in a.robust_configs if c in preds], a.seeds)
-    rb.to_csv(out / "robustness.csv", index=False)
+    rb.to_csv(out / "robustness.csv", index=False, lineterminator="\n")
     md += ["## 4. Robustness to image perturbations (diagnostic only, never used in training)", "",
            "Shift = prediction on the perturbed copy minus prediction on the original, in rating points. "
            "C0 uses the recorded day/night label, so its shift is zero by construction.", "",
@@ -351,12 +354,12 @@ def main(argv=None):
 
     # 5
     cal = pd.concat([calibration(d, dists[c], c, out) for c in ["C0", "C3", "A6", "F1"] if c in dists and dists[c]])
-    cal.to_csv(out / "calibration.csv", index=False)
+    cal.to_csv(out / "calibration.csv", index=False, lineterminator="\n")
     md += ["## 5. Calibration and spread", "", "Calibration error = rating-share weighted mean |predicted - observed| over 10 bins x 5 categories.", "",
            "| config | group | calibration error | mean predicted SD | mean observed SD | spread Spearman |", "|---|---|---|---|---|---|"]
     for _, r in cal.iterrows():
         md.append(f"| {r.config} | {r.group} | {r.calibration_error:.3f} | {r.pred_sd_mean:.3f} | {r.obs_sd_mean:.3f} | {r.spread_spearman:.3f} |")
-    (out / "failure_analysis.md").write_text("\n".join(md) + "\n")
+    (out / "failure_analysis.md").write_text(encoding="utf-8", newline="\n", data="\n".join(md) + "\n")
     print(f"wrote {out / 'failure_analysis.md'}")
 
 

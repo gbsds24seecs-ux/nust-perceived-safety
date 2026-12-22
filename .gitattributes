@@ -1,0 +1,8 @@
+# Keep LF line endings on every platform: data files are hash-checked byte for byte.
+* text=auto eol=lf
+*.xlsx binary
+*.npz binary
+*.pt binary
+*.jpg binary
+*.png binary
+*.pdf binary

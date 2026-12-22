@@ -72,6 +72,9 @@ def run(image_path, time_of_day):
     lines = [f"**Expected rating** - women {r['mean']['women']:.2f}, men {r['mean']['men']:.2f} (1-5 scale).",
              f"**Women-men difference** - men rate {r['gap']:+.2f} points higher (low reliability per photo; see limitations).",
              f"Seed-to-seed spread of the expected rating: women {r['seed_sd']['women']:.2f}, men {r['seed_sd']['men']:.2f}."]
+    if r["baseline"] is None:
+        lines.append(f"**Time-of-day baseline unavailable** - it could not be fitted from `data/` "
+                     f"({predictor().c0_error}). The photo model above is unaffected.")
     if r["baseline"] is not None:
         lines.append(f"**Time-of-day baseline** ({time_of_day} photos in the training zones) - women {r['baseline']['women']:.2f}, "
                      f"men {r['baseline']['men']:.2f}. The photo model above ignores your day/night choice and reads the scene itself.")
@@ -84,6 +87,10 @@ def run(image_path, time_of_day):
     meta = (f"Model {b['config']} {b['hyperparams']}, {len(b['models'])} seeds, data manifest {b['manifest_hash']}. "
             f"Preprocessing: {b['preprocessing']}. Inference {r['latency_ms']:.0f} ms on CPU.")
     return dist_plot(r["dist"]), "\n\n".join(lines), meta
+
+
+def clear_outputs():
+    return None, "", "", None, ""
 
 
 def explain(image_path, time_of_day):
@@ -183,6 +190,10 @@ def build():
                 gr.Examples(ex, [img, tod], label="Click a photo to load it with its time of day")
             gr.Markdown(LIMITS.format(n_raters=n_raters))
             btn.click(run, [img, tod], [plot, text, meta])
+            # a new photo or a new day/night choice clears every earlier result, so numbers on
+            # screen always belong to the photo and setting shown
+            for w in (img, tod):
+                w.change(clear_outputs, None, [plot, text, meta, why_plot, why_text])
             why.click(explain, [img, tod], [why_plot, why_text])
         with gr.Tab("Campus zones"):
             with gr.Row():

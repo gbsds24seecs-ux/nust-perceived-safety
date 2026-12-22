@@ -56,7 +56,7 @@ def main(argv=None):
     d, dev, test, mdl = Path(a.data), Path(a.dev), Path(a.test), Path(a.model)
     man = pd.read_csv(d / "manifest_public.csv")
     t = pd.read_csv(d / "targets.csv")
-    tz = json.loads((d / "splits.json").read_text())["test_zone"]
+    tz = json.loads((d / "splits.json").read_text(encoding="utf-8"))["test_zone"]
     z4 = set(man.image_id[man.zone == tz])
     ok = True
 
@@ -65,8 +65,8 @@ def main(argv=None):
     tp = pd.read_csv(test / "test_predictions.csv")
     ok &= say(not (set(dp.image_id) & z4), "no test-zone image in development predictions", f"{len(set(dp.image_id))} ids")
     ok &= say(set(tp.image_id) == z4, "test predictions cover exactly the test zone", f"{len(set(tp.image_id))} of {len(z4)}")
-    ok &= say(json.loads((dev / "report.json").read_text())["mode"] == "dev_only", "development run marked dev-only", "")
-    fz = json.loads((mdl / "frozen.json").read_text())
+    ok &= say(json.loads((dev / "report.json").read_text(encoding="utf-8"))["mode"] == "dev_only", "development run marked dev-only", "")
+    fz = json.loads((mdl / "frozen.json").read_text(encoding="utf-8"))
     ok &= say(hashlib.sha256((mdl / "bundle.pt").read_bytes()).hexdigest() == fz["bundle_sha256"], "frozen bundle hash matches frozen.json", fz["bundle_sha256"][:12])
     ok &= say(hashlib.sha256((dev / "dev_oof_predictions.csv").read_bytes()).hexdigest() == fz["dev_predictions_sha256"],
               "development predictions unchanged since the freeze", fz["dev_predictions_sha256"][:12])
@@ -89,12 +89,12 @@ def main(argv=None):
     keep = (m["size"]["woman"] >= 10) & (m["size"]["man"] >= 10)
     gap = (m["mean"]["man"] - m["mean"]["woman"])[keep]
     tod = man.set_index("image_id").time_of_day.loc[gap.index]
-    h1 = json.loads((test / "h1_Z4.json").read_text())
+    h1 = json.loads((test / "h1_Z4.json").read_text(encoding="utf-8"))
     ok &= say(abs(gap.mean() - h1["gap_all"]["estimate"]) < 1e-6, "Z4 H1 overall gap from raw ratings", f"{gap.mean():+.4f}")
     nd = gap[tod == "night"].mean() - gap[tod == "day"].mean()
     ok &= say(abs(nd - h1["night_minus_day"]["estimate"]) < 1e-6, "Z4 H1 night minus day from raw ratings", f"{nd:+.4f}")
 
-    Path(a.out).write_text("# Final verification\n\nRecomputed from released files without the code that produced them.\n\n"
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="# Final verification\n\nRecomputed from released files without the code that produced them.\n\n"
                            "| result | check | detail |\n|---|---|---|\n" + "\n".join(OUT) + "\n\n"
                            + ("ALL CHECKS PASSED\n" if ok else "SOME CHECKS FAILED\n"))
     print("ALL CHECKS PASSED" if ok else "SOME CHECKS FAILED")

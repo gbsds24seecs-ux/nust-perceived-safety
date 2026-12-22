@@ -62,13 +62,13 @@ def main(argv=None):
         for i in worst.index[s1[t] != s2[t]]:
             dis.append({"image_id": i, "rank": int(worst.loc[i, "rank"]), "tag": t, n1: int(s1.loc[i, t]), n2: int(s2.loc[i, t])})
     ag = pd.DataFrame(rows)
-    ag.to_csv(out / "tag_agreement.csv", index=False)
-    pd.DataFrame(dis).to_csv(out / "tag_disagreements.csv", index=False)
+    ag.to_csv(out / "tag_agreement.csv", index=False, lineterminator="\n")
+    pd.DataFrame(dis).to_csv(out / "tag_disagreements.csv", index=False, lineterminator="\n")
 
     rec = worst.copy()
     for t in TAG_NAMES:
         rec[t] = (s1[t] & s2[t]).astype(int)
-    rec.to_csv(out / "worst50_reconciled.csv")
+    rec.to_csv(out / "worst50_reconciled.csv", lineterminator="\n")
 
     md = ["# Worst-50 failure tags", "",
           f"Two independent tagging passes ({n1}, {n2}) over the 50 development images with the largest C3 error. "
@@ -103,7 +103,7 @@ def main(argv=None):
             else:
                 md.append(f"| {t} | {col} | {int(y.sum())} | n/a | n/a |")
         md.append("")
-    (out / "failure_tags.md").write_text("\n".join(md) + "\n")
+    (out / "failure_tags.md").write_text(encoding="utf-8", newline="\n", data="\n".join(md) + "\n")
     print(f"wrote {out / 'failure_tags.md'}")
 
 

@@ -23,7 +23,7 @@ def main(argv=None):
     ap.add_argument("--out", default="results/final_model/demo_set.csv")
     a = ap.parse_args(argv)
     man = pd.read_csv(Path(a.data) / "manifest_public.csv")
-    tz = json.loads((Path(a.data) / "splits.json").read_text())["test_zone"]
+    tz = json.loads((Path(a.data) / "splits.json").read_text(encoding="utf-8"))["test_zone"]
     t = pd.read_csv(Path(a.data) / "targets.csv")
     p = pd.read_csv(Path(a.test) / "test_predictions.csv")
     p = p[p.config == a.config].pivot_table(index="image_id", columns="group", values="pred_mean")
@@ -39,9 +39,9 @@ def main(argv=None):
     out = pd.DataFrame(pick, columns=["image_id", "reason"]).merge(
         z[["image_id", "time_of_day", "mean_women", "women", "mean_men", "men", "abs_error"]], on="image_id")
     out.columns = ["image_id", "reason", "time_of_day", "observed_women", "predicted_women", "observed_men", "predicted_men", "abs_error"]
-    out.round(3).to_csv(a.out, index=False)
+    out.round(3).to_csv(a.out, index=False, lineterminator="\n")
     # unfamiliar flag on Z4 embeddings (inputs only)
-    b_unf = json.loads((Path(a.bundle) / "unfamiliar.json").read_text())
+    b_unf = json.loads((Path(a.bundle) / "unfamiliar.json").read_text(encoding="utf-8"))
     import torch
     b = torch.load(Path(a.bundle) / "bundle.pt", weights_only=False)
     e = np.load(Path(a.data) / "embeddings" / "emb_clip_b32.npz", allow_pickle=True)
@@ -52,7 +52,7 @@ def main(argv=None):
     flag = {"z4_images": int(len(dist)), "flagged": int((dist > b_unf["threshold"]).sum()),
             "flag_rate": float((dist > b_unf["threshold"]).mean()), "threshold": b_unf["threshold"],
             "median_distance": float(np.median(dist))}
-    Path(a.out).with_name("unfamiliar_on_Z4.json").write_text(json.dumps(flag, indent=1))
+    Path(a.out).with_name("unfamiliar_on_Z4.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(flag, indent=1))
     print(out.round(2).to_string()); print(flag)
 
 

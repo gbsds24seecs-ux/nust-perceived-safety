@@ -54,10 +54,10 @@ def sha256(path: Path) -> str:
 def get_salt(private_out: Path) -> str:
     p = private_out / "id_salt.txt"
     if p.exists():
-        return p.read_text().strip()
+        return p.read_text(encoding="utf-8").strip()
     private_out.mkdir(parents=True, exist_ok=True)
     s = secrets.token_hex(16)
-    p.write_text(s)
+    p.write_text(encoding="utf-8", newline="\n", data=s)
     return s
 
 
@@ -211,7 +211,7 @@ def main(argv=None):
     print(report)
     if a.report:
         Path(a.report).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.report).write_text(report + "\n")
+        Path(a.report).write_text(encoding="utf-8", newline="\n", data=report + "\n")
 
     if errors and not a.allow_errors:
         shutil.rmtree(tmp_dir)
@@ -229,9 +229,9 @@ def main(argv=None):
     public = {"version": version, "n_images": len(out_rows),
               "images": [{"id": o["image_id"], "loc": o["loc_code"], "zone": o["zone"],
                           "tod": o["time_of_day"], "src": f"images/{o['image_id']}.jpg"} for o in out_rows]}
-    (site / "manifest.json").write_text(json.dumps(public, indent=1))
+    (site / "manifest.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(public, indent=1))
     priv.mkdir(parents=True, exist_ok=True)
-    with open(priv / "manifest.csv", "w", newline="") as f:
+    with open(priv / "manifest.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=list(out_rows[0].keys())); wr.writeheader(); wr.writerows(out_rows)
     print(f"\nWrote {len(out_rows)} images to {img_dir}, manifest version {version}")
     return 0

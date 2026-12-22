@@ -29,7 +29,7 @@ def main(argv=None):
            "min_ms": float(t.min()), "max_ms": float(t.max()), "cpu_threads": torch.get_num_threads(),
            "cpu_count": os.cpu_count(), "machine": platform.machine(), "python": platform.python_version(),
            "torch": torch.__version__, "note": "end to end: file read, padding, CLIP embedding, 5 seed heads, familiarity check"}
-    Path(a.out).write_text(json.dumps(res, indent=1))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data=json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 
 

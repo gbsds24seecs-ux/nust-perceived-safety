@@ -80,16 +80,16 @@ def main(argv=None):
         for f in files:
             if (r / f).exists():
                 shutil.copy2(r / f, out / folder / Path(f).name)
-    (out / "2_dataset" / "EMBEDDINGS.md").write_text(
+    (out / "2_dataset" / "EMBEDDINGS.md").write_text(encoding="utf-8", newline="\n", data=
         "The frozen embeddings (CLIP, DINOv2, augmented and robustness copies) are in `code/data/embeddings/`, "
         "where the code reads them. They are not duplicated here to keep the submission small.\n")
     copytree(r / "results", out / "4_results", light=True)
-    (out / "4_results" / "FULL_FILES.md").write_text(
+    (out / "4_results" / "FULL_FILES.md").write_text(encoding="utf-8", newline="\n", data=
         "Per-image predictions, checkpoints and the frozen model bundle are in `code/results/` "
         "(same sub-folders), where the code and the prototype read them.\n")
     (out / "6_prototype").mkdir()
     copytree(r / "app", out / "6_prototype" / "app")
-    (out / "6_prototype" / "README.md").write_text(
+    (out / "6_prototype" / "README.md").write_text(encoding="utf-8", newline="\n", data=
         "# Prototype\n\nRun it from `code/` (it needs the repository's `src/`, `data/` and `results/final_model/`).\n\n"
         "Linux / macOS:\n\n```bash\ncd code\npython -m venv venv && . venv/bin/activate\n"
         "pip install -r requirements.txt\npython -m app.app   # http://127.0.0.1:7860\n```\n\n"

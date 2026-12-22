@@ -167,10 +167,10 @@ def run(d: Path, manifest_path=None, reps=200):
         log[f"images_dropped_{g}"] = int((~t[f"valid_{g}"]).sum())
     log["median_ratings_per_image"] = {g: float(t[f"n_{g}"].median()) for g in ["women", "men", "all"]}
     log["noise_ceiling"] = nc
-    r.to_csv(d / "rater_exclusions.csv", index=False)
-    kept.to_csv(d / "ratings_clean.csv", index=False)
-    t.to_csv(d / "targets.csv", index=False)
-    (d / "ratings_report.json").write_text(json.dumps(log, indent=1, default=str))
+    r.to_csv(d / "rater_exclusions.csv", index=False, lineterminator="\n")
+    kept.to_csv(d / "ratings_clean.csv", index=False, lineterminator="\n")
+    t.to_csv(d / "targets.csv", index=False, lineterminator="\n")
+    (d / "ratings_report.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(log, indent=1, default=str))
     return r, kept, t, log
 
 

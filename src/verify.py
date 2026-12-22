@@ -36,9 +36,9 @@ def main(argv=None):
     d, res = Path(a.data), Path(a.results)
     ok = True
 
-    report = json.loads((res / "report.json").read_text())
+    report = json.loads((res / "report.json").read_text(encoding="utf-8"))
     man = pd.read_csv(find(d, "manifest.csv", "manifest_public.csv"))
-    sp = json.loads((d / "splits.json").read_text())
+    sp = json.loads((d / "splits.json").read_text(encoding="utf-8"))
     dev_zones = sp["dev_zones"]
     dev = man[man.zone.isin(dev_zones)]
     long = pd.read_csv(find(d, "ratings_long.csv", "../release/ratings_long.csv", "ratings_clean.csv")
@@ -133,7 +133,7 @@ def main(argv=None):
               "H1 night-minus-day recomputed", f"mine {gap_n - gap_d:+.4f} vs harness {report['h1']['night_minus_day']['estimate']:+.4f}")
 
     # ---- 5. exclusion counts against the released long file
-    rep = json.loads(find(res, "exclusions.json").read_text())
+    rep = json.loads(find(res, "exclusions.json").read_text(encoding="utf-8"))
     all_long = pd.read_csv(find(d, "ratings_long.csv", "../release/ratings_long.csv"))
     ok &= say(all_long.rater.nunique() == rep["raters_kept"], "rater count matches the exclusion log",
               f"{all_long.rater.nunique()} vs {rep['raters_kept']}")
@@ -145,7 +145,7 @@ def main(argv=None):
             "calling the function that produced it. Bootstrap and split-half checks use different",
             "random seeds from the pipeline, so small differences are expected and bounded.", "",
             "| result | check | detail |", "|---|---|---|"]
-    Path(a.out).write_text("\n".join(head + OUT) + "\n")
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(head + OUT) + "\n")
     print(f"\n{'ALL CHECKS PASSED' if ok else 'SOME CHECKS FAILED'} -> {a.out}")
     return 0 if ok else 1
 

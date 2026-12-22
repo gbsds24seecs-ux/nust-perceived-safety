@@ -110,9 +110,9 @@ def main(argv=None):
 
     rows = make_sheet_rows(seqs, rate, rng, a.share_women, a.save_every, TRUTH["LENIENCY_SD"])
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", newline="") as f:
+    with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["Timestamp", "payload"]); w.writeheader(); w.writerows(rows)
-    (out.parent / "sim_truth.json").write_text(json.dumps({**TRUTH, "seed": a.seed, "raters": a.raters}, indent=1))
+    (out.parent / "sim_truth.json").write_text(encoding="utf-8", newline="\n", data=json.dumps({**TRUTH, "seed": a.seed, "raters": a.raters}, indent=1))
     print(f"wrote {len(rows)} simulated sheet rows for {len(seqs)} raters to {out}")
 
 

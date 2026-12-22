@@ -22,7 +22,7 @@ def test_full_chain(tmp_path):
     run("src.make_placeholders", "--out", str(raw), "--per-zone", "4")
     run("src.intake", "--photos", str(raw), "--private-out", str(priv), "--site", str(site))
 
-    man = json.loads((site / "manifest.json").read_text())
+    man = json.loads((site / "manifest.json").read_text(encoding="utf-8"))
     priv_man = pd.read_csv(priv / "manifest.csv")
     assert man["n_images"] == len(priv_man) == len(list((site / "images").glob("*.jpg")))
     # public manifest carries no original filenames or location names

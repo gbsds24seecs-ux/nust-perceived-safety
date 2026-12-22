@@ -85,7 +85,7 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=32)
     a = ap.parse_args(argv)
 
-    man = json.loads(Path(a.manifest).read_text())
+    man = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
     version = man["version"]
     if a.expect_manifest and version != a.expect_manifest:
         raise SystemExit(f"manifest version {version} != expected {a.expect_manifest}")

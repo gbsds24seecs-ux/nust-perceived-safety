@@ -17,7 +17,7 @@ BUNDLE = ROOT / "results" / "final_model"
 
 def test_bad_inputs_raise_readable_errors(tmp_path):
     txt = tmp_path / "x.jpg"
-    txt.write_text("not an image")
+    txt.write_text(encoding="utf-8", newline="\n", data="not an image")
     with pytest.raises(ValueError, match="could not be read"):
         Predictor.load_image(str(txt))
     with pytest.raises(ValueError, match="No photo"):
@@ -57,7 +57,7 @@ def test_zone_summary_is_aggregate_only_and_suppresses_thin_cells():
     small = z.copy()
     small.loc[small.zone == "Z3", "n_images"] = 5
     small_path = BUNDLE / "_tmp_zone_summary.csv"
-    small.to_csv(small_path, index=False)
+    small.to_csv(small_path, index=False, lineterminator="\n")
     old = A.ZONES
     try:
         A.ZONES = small_path
@@ -155,3 +155,22 @@ def test_demo_examples_are_shipped_for_offline_use():
     d = pd.read_csv(BUNDLE / "demo_set.csv")
     assert len(ex) == d.image_id.nunique() > 0
     assert all(Path(p).exists() and t in ("day", "night") for p, t in ex)
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "splits.json").exists(), reason="data not present")
+def test_manifest_hash_is_the_same_on_windows(monkeypatch):
+    """pandas writes os.linesep by default; on Windows that changed the manifest hash, so
+    splits.load refused the data and the app silently lost its baseline."""
+    import json
+    import os
+    from src import splits as S
+    man = pd.read_csv(ROOT / "data" / "manifest_public.csv")
+    declared = json.loads((ROOT / "data" / "splits.json").read_text(encoding="utf-8"))["manifest_hash"]
+    monkeypatch.setattr(os, "linesep", "\r\n")
+    assert S.manifest_hash(man) == declared
+    assert S.load(man, ROOT / "data" / "splits.json")["test_zone"] == "Z4"
+
+
+def test_new_photo_clears_earlier_results():
+    from app.app import clear_outputs
+    assert clear_outputs() == (None, "", "", None, "")

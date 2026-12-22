@@ -51,7 +51,7 @@ def main(argv=None):
     d, res = Path(a.data), Path(a.results)
 
     man = pd.read_csv(find(d, *MANIFEST))
-    sp = json.loads((d / "splits.json").read_text())
+    sp = json.loads((d / "splits.json").read_text(encoding="utf-8"))
     dev = man[man.zone.isin(sp["dev_zones"])].copy()
     dev["estimated"] = (dev.notes.fillna("").str.contains("zone_estimated_no_gps")
                         if "notes" in dev.columns else dev.zone_estimated.astype(bool))
@@ -74,7 +74,7 @@ def main(argv=None):
     L += ["", f"Intervals are {N_BOOT} location-level bootstrap resamples. Every conclusion is unchanged: "
               "the gap, its widening at night, and C3's advantage over C2 on gap error all hold on the "
               "reduced set, so the estimated zones are not driving them.", ""]
-    Path(a.out).write_text("\n".join(L))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(L))
     print("wrote", a.out)
     return 0
 

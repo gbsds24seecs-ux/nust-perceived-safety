@@ -48,7 +48,7 @@ def main(argv=None):
     d = Path(a.data)
 
     man = pd.read_csv(find(d, *MANIFEST))
-    sp = json.loads((d / "splits.json").read_text())
+    sp = json.loads((d / "splits.json").read_text(encoding="utf-8"))
     dev_ids = set(man.image_id[man.zone.isin(sp["dev_zones"])])
     long = pd.read_csv(find(d, *RATINGS))
     if "rater_id" not in long.columns:
@@ -69,7 +69,7 @@ def main(argv=None):
     out["max_ratings_per_image"] = {g: int(t[f"n_{g}"].max()) for g in ("women", "men", "all")}
     out["noise_ceiling"] = RT.noise_ceiling(dev, reps=200)
 
-    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data=json.dumps(out, indent=1) + "\n")
     print(f"wrote {a.out}")
     print(f"  dev images {out['images_dev']}, dev ratings {out['ratings_dev']}")
     for g in ("women", "men", "all", "gap"):

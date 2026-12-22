@@ -34,7 +34,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = Path(a.data)
     man = pd.read_csv(d / "manifest_public.csv")
-    tz = json.loads((d / "splits.json").read_text())["test_zone"]
+    tz = json.loads((d / "splits.json").read_text(encoding="utf-8"))["test_zone"]
     dev = man[man.zone != tz]
     ids = dev.image_id.values
     pos = {k: i for i, k in enumerate(ids)}
@@ -126,7 +126,7 @@ def main(argv=None):
            "Every rater saw 30 day and 30 night photos, so centring removes general leniency without removing the day/night contrast. "
            "Centring also removes any between-group difference in overall leniency, so the centred overall gap measures only "
            "how the two groups differ across places, not how generous each group is on average.", ""]
-    Path(a.out).write_text("\n".join(md) + "\n")
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(md) + "\n")
     print(f"wrote {a.out}")
 
 

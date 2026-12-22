@@ -42,7 +42,7 @@ def main(argv=None):
     d = Path(a.data)
 
     man = pd.read_csv(find(d, *MANIFEST))
-    sp = json.loads((d / "splits.json").read_text())
+    sp = json.loads((d / "splits.json").read_text(encoding="utf-8"))
     man = man[man.zone != sp["test_zone"]].reset_index(drop=True)
     t = pd.read_csv(d / "targets.csv").set_index("image_id")
     z = np.load(find(d, *CLIP), allow_pickle=True)
@@ -76,7 +76,7 @@ def main(argv=None):
               "the signature of overfitting with roughly 400 training images. Ridge-on-CLIP lands close "
               "to C3's own within-zone score, so C3 is not mis-trained: the ceiling here belongs to the "
               "features, not to the head on top of them.", ""]
-    Path(a.out).write_text("\n".join(L))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(L))
     print("wrote", a.out)
     return 0
 

@@ -113,8 +113,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     torch.set_num_threads(max(1, torch.get_num_threads()))
 
-    man = json.loads(Path(a.manifest).read_text())
-    test_zone = json.loads((Path(a.data) / "splits.json").read_text())["test_zone"]
+    man = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
+    test_zone = json.loads((Path(a.data) / "splits.json").read_text(encoding="utf-8"))["test_zone"]
     ids = np.array([im["id"] for im in man["images"]])
     zones = np.array([im["zone"] for im in man["images"]])
     dev = zones != test_zone

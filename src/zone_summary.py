@@ -24,7 +24,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     import json
     man = pd.read_csv(Path(a.data) / "manifest_public.csv")
-    tz = json.loads((Path(a.data) / "splits.json").read_text())["test_zone"]
+    tz = json.loads((Path(a.data) / "splits.json").read_text(encoding="utf-8"))["test_zone"]
     t = pd.read_csv(Path(a.data) / "targets.csv")
     pr = pd.concat([pd.read_csv(Path(a.dev) / "dev_oof_predictions.csv"),
                     pd.read_csv(Path(a.test) / "test_predictions.csv")])
@@ -44,7 +44,7 @@ def main(argv=None):
                          "women": g.women.mean(), "men": g.men.mean(), "gap": (g.men - g.women).mean()})
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows).round(4).to_csv(out, index=False)
+    pd.DataFrame(rows).round(4).to_csv(out, index=False, lineterminator="\n")
     print(f"wrote {out}")
 
 

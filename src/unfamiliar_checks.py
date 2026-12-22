@@ -33,7 +33,7 @@ def main(argv=None):
             res["inputs"][name] = {"nn_distance": round(r["nn_distance"], 4), "flagged": bool(r["unfamiliar"])}
         except ValueError as e:
             res["inputs"][name] = {"rejected": str(e)}
-    Path(a.out).write_text(json.dumps(res, indent=1))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data=json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 
 

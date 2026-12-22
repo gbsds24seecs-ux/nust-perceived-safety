@@ -40,7 +40,7 @@ def main(argv=None):
     from sklearn.metrics import roc_auc_score
 
     man = pd.read_csv(find(d, *MANIFEST))
-    sp = json.loads((d / "splits.json").read_text())
+    sp = json.loads((d / "splits.json").read_text(encoding="utf-8"))
     dev = man[man.zone.isin(sp["dev_zones"])]
     night = (dev.time_of_day == "night").values.astype(int)
 
@@ -70,7 +70,7 @@ def main(argv=None):
          "perfectly with what the images actually look like.", "",
          "Requires network access for the text encoder, so this is not part of",
          "`make reproduce-interim`.", ""]
-    Path(a.out).write_text("\n".join(L))
+    Path(a.out).write_text(encoding="utf-8", newline="\n", data="\n".join(L))
     print(f"AUC {auc:.4f} -> {a.out}")
     return 0
 

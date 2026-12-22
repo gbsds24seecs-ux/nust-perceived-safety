@@ -300,13 +300,13 @@ def run(data_dir: Path, configs, out: Path, n_boot=2000, seeds=SEEDS, do_lozo=Tr
         report["noise_ceiling"] = RT.noise_ceiling(kept[kept.image_id.isin(dev_ids)], reps=200)
         report["noise_ceiling_scope"] = "development zones only"
     else:
-        report["noise_ceiling"] = json.loads(rr.read_text())["noise_ceiling"] if rr.exists() else None
+        report["noise_ceiling"] = json.loads(rr.read_text(encoding="utf-8"))["noise_ceiling"] if rr.exists() else None
         report["noise_ceiling_scope"] = "all zones"
     report["runtime_s"] = round(time.time() - t0, 1)
 
-    table.to_csv(out / ("dev_metrics.csv" if dev_only else "test_metrics.csv"), index=False)
+    table.to_csv(out / ("dev_metrics.csv" if dev_only else "test_metrics.csv"), index=False, lineterminator="\n")
     if lozo_tables:
-        pd.concat([t.assign(config=c) for c, t in lozo_tables.items()]).to_csv(out / "lozo_metrics.csv", index=False)
+        pd.concat([t.assign(config=c) for c, t in lozo_tables.items()]).to_csv(out / "lozo_metrics.csv", index=False, lineterminator="\n")
     pred_rows = []
     for c, p in preds.items():
         for g in GROUPS:
@@ -316,10 +316,10 @@ def run(data_dir: Path, configs, out: Path, n_boot=2000, seeds=SEEDS, do_lozo=Tr
                     df[f"pred_p{k + 1}"] = p.dist[g][:, k]
             pred_rows.append(df)
     pf = out / ("dev_oof_predictions.csv" if dev_only else "test_predictions.csv")
-    pd.concat(pred_rows).to_csv(pf, index=False)
+    pd.concat(pred_rows).to_csv(pf, index=False, lineterminator="\n")
     report["predictions_sha256"] = hashlib.sha256(pf.read_bytes()).hexdigest()
-    (out / "report.json").write_text(json.dumps(report, indent=1, default=float))
-    (out / "results.md").write_text(render_md(table, report, lozo_tables))
+    (out / "report.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(report, indent=1, default=float))
+    (out / "results.md").write_text(encoding="utf-8", newline="\n", data=render_md(table, report, lozo_tables))
     return table, report
 
 
@@ -396,7 +396,7 @@ def main(argv=None):
                          "report pooled out-of-fold LOZO predictions over the development zones")
     a = ap.parse_args(argv)
     run(Path(a.data), a.configs, Path(a.out), a.boot, do_lozo=not a.no_lozo, dev_only=a.dev_only)
-    print((Path(a.out) / "results.md").read_text())
+    print((Path(a.out) / "results.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

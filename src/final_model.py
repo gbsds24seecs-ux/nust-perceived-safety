@@ -54,7 +54,7 @@ def main(argv=None):
     factory, ek, _ = make(a.config)
     d = load_data(data_dir, ek, drop_zones=(tz,))
     assert tz not in set(d.zone)
-    tuning = json.loads((Path(a.dev) / "report.json").read_text())["tuning"]
+    tuning = json.loads((Path(a.dev) / "report.json").read_text(encoding="utf-8"))["tuning"]
     hp = {tuning[a.config]["param"]: tuning[a.config]["chosen"]} if a.config in tuning else {}
 
     # unfamiliar-input threshold from LOZO folds, development only
@@ -66,7 +66,7 @@ def main(argv=None):
         dists.append(knn_dist(Xn[[pos[i] for i in va]], Xn[[pos[i] for i in tr]]))
     dists = np.concatenate(dists)
     thr = float(np.percentile(dists, 95))
-    (out / "unfamiliar.json").write_text(json.dumps({"k": K_NN, "percentile": 95, "threshold": thr,
+    (out / "unfamiliar.json").write_text(encoding="utf-8", newline="\n", data=json.dumps({"k": K_NN, "percentile": 95, "threshold": thr,
                                                      "median_heldout_distance": float(np.median(dists))}, indent=1))
 
     t0 = time.time()
@@ -82,7 +82,7 @@ def main(argv=None):
               "embeddings_sha256": sha(data_dir / "embeddings" / ("emb_clip_b32.npz" if ek == "clip" else "emb_dinov2.npz")),
               "dev_predictions_sha256": sha(Path(a.dev) / "dev_oof_predictions.csv"),
               "bundle_sha256": sha(out / "bundle.pt"), "unfamiliar_threshold": thr, "fit_seconds": round(time.time() - t0, 1)}
-    (out / "frozen.json").write_text(json.dumps(frozen, indent=1))
+    (out / "frozen.json").write_text(encoding="utf-8", newline="\n", data=json.dumps(frozen, indent=1))
     print(json.dumps(frozen, indent=1))
 
 
