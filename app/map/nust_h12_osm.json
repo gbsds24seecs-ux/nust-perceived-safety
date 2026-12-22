@@ -1,0 +1,15 @@
+{
+ "lat_min": 33.633667200000005,
+ "lat_max": 33.651631599999995,
+ "lon_min": 72.979854,
+ "lon_max": 73.0007989,
+ "zoom": 16,
+ "source": "OpenStreetMap standard tiles",
+ "attribution": "© OpenStreetMap contributors (ODbL)",
+ "crop_px": [
+  147,
+  232,
+  1123,
+  1237
+ ]
+}

@@ -173,4 +173,23 @@ def test_manifest_hash_is_the_same_on_windows(monkeypatch):
 
 def test_new_photo_clears_earlier_results():
     from app.app import clear_outputs
-    assert clear_outputs() == (None, "", "", None, "")
+    assert clear_outputs() == (None, "", None, "")
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "targets.csv").exists(), reason="data not present")
+def test_pairs_cues_and_edits():
+    from app.app import pair_table, edit_image, cue_text, known, pair_show
+    pairs = pair_table()
+    assert len(pairs) == 18
+    for _, g in pairs:                                  # every pair photo ships for offline use
+        assert all((ROOT / "app" / "examples" / "pairs" / f"{i}.jpg").exists() for i in g.image_id)
+    k = known()
+    assert k.model_women.notna().sum() == 612           # C3 evaluation prediction for every photo
+    day, night, fig, txt = pair_show(pairs[0][0])
+    assert day and night and "women-men gap" in txt
+    p = str(ROOT / "app" / "examples" / "pairs" / f"{pairs[0][1].image_id.iloc[0]}.jpg")
+    same = edit_image(p, 1.0, 1.0, 1.0, 0.0, 0.0)
+    assert np.array_equal(np.asarray(same), np.asarray(Image.open(p).convert("RGB")))
+    darker = np.asarray(edit_image(p, 0.5, 1.0, 1.0, 0.0, 0.0)).mean()
+    assert darker < np.asarray(same).mean()
+    assert "Brightness" in cue_text(p, "day")
