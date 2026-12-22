@@ -36,7 +36,7 @@
 ```bash
 cd code
 pip install -r requirements.txt
-make test              # 28 tests
+make test              # 31 tests
 python -m src.verify_final
 make reproduce-final   # about 1 hour on 4 CPU cores
 python -m app.app      # the prototype

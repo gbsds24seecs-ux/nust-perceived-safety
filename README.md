@@ -25,7 +25,7 @@ Full write-up: [`reports/final_report.md`](reports/final_report.md) (PDF alongsi
 ```bash
 pip install -r requirements.txt
 git config core.hooksPath .githooks   # once per clone: only the two team identities can commit
-make test                              # 28 tests, under a minute
+make test                              # 31 tests, under a minute
 python -m app.app                      # prototype at http://127.0.0.1:7860
 make reproduce-final                   # rebuilds every final number from data/ (about 1 hour on 4 CPU cores)
 make reproduce-interim                 # rebuilds the Part I numbers
@@ -43,7 +43,7 @@ The prototype downloads the CLIP weights (about 350 MB) from Hugging Face on fir
 | `AI_USE.md` | disclosure of AI assistance |
 | `src/` | data pipeline, splits, losses, models (C0–C3, A1–A6, F1), harness, failure and robustness analysis, learning curves, verification |
 | `app/` | the Gradio prototype |
-| `tests/` | 28 tests, including the EMD identity against a transport LP, the sealed-zone spy, F1 starting at C0, and prototype checks |
+| `tests/` | 31 tests, including the EMD identity against a transport LP, the sealed-zone spy, F1 starting at C0, and prototype checks |
 | `data/` | public manifest, frozen splits + hash, anonymised ratings, targets, embeddings |
 | `results/final_dev/` | development-zone results, failure analysis, learning curves, sensitivity, checkpoints |
 | `results/final_model/` | the frozen final model bundle, its hash record, zone summaries, demo set, latency |
