@@ -110,5 +110,5 @@ C0 (four numbers) has the best EMD on development and on Z4; on Z4 the best imag
 
 - Photographs add **little beyond time of day** at this scale; frozen CLIP mostly encodes darkness, and long training made it worse
 - The group-aware ordinal design works within its family, but a day/night table is the honest bar
-- Limits: one campus, convenience sample, no response times, camera/time confounding, Z4 is one zone, no early stopping
+- Limits: one campus, convenience sample, camera/time confounding, Z4 is one zone, no early stopping
 - Perceived safety ratings only — not a route or danger tool

@@ -35,10 +35,12 @@ Average ratings for each of the six zones, from the survey (observed) or the mod
 Python 3.12 or newer. From the project folder:
 
 ```
-python -m venv C:\Users\you\ssenv          (Windows; a short path avoids long-path errors)
-C:\Users\you\ssenv\Scripts\activate
-python -m pip install -r requirements.txt   (use python -m pip if pip.exe is blocked)
-python -m app.app                           (then open http://127.0.0.1:7860)
+py -3.12 -m venv %USERPROFILE%\ssenv
+%USERPROFILE%\ssenv\Scripts\python.exe -m pip install -r requirements.txt
+%USERPROFILE%\ssenv\Scripts\python.exe -c "import gradio, torch; print('OK')"
+%USERPROFILE%\ssenv\Scripts\python.exe -m app.app
 ```
 
-On Linux or macOS: `python3 -m venv venv && . venv/bin/activate`, then the same last two lines. The first start downloads the CLIP weights (about 605 MB) before the page opens; later starts work offline. If the download stalls, set `HF_HUB_DISABLE_XET=1`. To run the tests without `make`: `python -m pytest -q tests`.
+Then open http://127.0.0.1:7860.
+
+On Linux or macOS: `python3 -m venv venv && . venv/bin/activate`, then `python -m pip install -r requirements.txt` and `python -m app.app`. The first start downloads the CLIP weights (about 605 MB) before the page opens; later starts work offline. If the download stalls, set `HF_HUB_DISABLE_XET=1`. To run the tests without `make`: `python -m pytest -q tests`.

@@ -7,7 +7,7 @@ CS 419 Deep Learning, final project, Team DL-11, NUST SEECS: Gulwarina Muska Sal
 We took **612 photographs of 594 campus locations** by day and night and ran our own survey: **601 students (336 women, 265 men), 35,976 ratings** from 1 to 5. The proposed model (C3) predicts a separate rating distribution for women and for men from a frozen CLIP embedding. One zone (Z4) was sealed and evaluated once, after the final model was frozen.
 
 - **Men rate the same places about 0.59 points higher, and the gap widens at night.** Both hold on the unseen zone.
-- **A day/night average (C0) beats every image model** on the development zones and has the best point estimates on Z4, because the image models mostly read darkness.
+- **A day/night average (C0) beats every image model** on the development zones and has the best EMD and ranking on Z4, because the image models mostly read darkness.
 - **Augmentation (A6) is the improvement that held up**: it lowered the error of C3 on the development zones and again on Z4.
 
 **Read [`reports/final_report.pdf`](reports/final_report.pdf) first.** Everything else supports it.

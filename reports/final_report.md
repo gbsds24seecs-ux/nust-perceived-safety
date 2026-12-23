@@ -133,8 +133,8 @@ Pooled out-of-fold, seed-averaged, 95 % location bootstrap (`results/final_dev/r
 
 | config | EMD women | EMD men | Spearman women (pooled / within-zone) | Spearman men (pooled / within-zone) | gap MAE |
 |-----------------|---------------------|---------------------|------------------|------------------|--------|
-| **C0** day/night mean | **0.458** [0.43, 0.48] | **0.486** [0.46, 0.51] | 0.619 / **0.662** | 0.594 / **0.617** | **0.249** |
-| C1 brightness | — | — | 0.666 / 0.483 | 0.629 / 0.452 | 0.248 |
+| **C0** day/night mean | **0.458** [0.43, 0.48] | **0.486** [0.46, 0.51] | 0.619 / **0.662** | 0.594 / **0.617** | 0.249 |
+| C1 brightness | — | — | 0.666 / 0.483 | 0.629 / 0.452 | **0.248** |
 | C2 single score | — | — | 0.631 / 0.468 | 0.612 / 0.464 | 0.607 |
 | **C3** proposed | 0.531 [0.50, 0.56] | 0.549 [0.52, 0.58] | 0.641 / 0.476 | 0.595 / 0.436 | 0.290 |
 | A1 no group | 0.586 | 0.633 | 0.637 / 0.477 | 0.614 / 0.463 | 0.607 |
@@ -153,7 +153,7 @@ Paired differences (A minus B):
 |----------------------------|----------------------------------------------|----------------------------------------------|----------------------------------------------|----------------------------------------------|----------------------------------------------|
 | C3 − C2 (H2) | — | — | +0.010 [−0.01, +0.03] | −0.017 [−0.04, +0.00] | **−0.317** [−0.35, −0.28] |
 | C3 − A1 (H2) | **−0.055** | **−0.084** | +0.004 | **−0.019** [−0.04, −0.00] | **−0.317** |
-| C3 − A2 (H3) | **−0.017** [−0.02, −0.01] | **−0.015** [−0.02, −0.01] | +0.002 | −0.011 | **+0.014** [+0.00, +0.03] |
+| C3 − A2 (H3) | **−0.017** [−0.02, −0.01] | **−0.015** [−0.02, −0.01] | +0.002 | −0.011 | **+0.014** [+0.00, +0.02] |
 | C3 − A3 | **−0.008** | **−0.017** | +0.003 | +0.000 | **−0.053** |
 | C3 − A4 | +0.017 [−0.01, +0.04] | +0.021 [−0.01, +0.05] | −0.019 | −0.029 | **+0.016** [+0.00, +0.03] |
 | C3 − A5 | **+0.014** [+0.01, +0.02] | **+0.009** [+0.00, +0.01] | −0.007 | −0.003 | −0.001 |
@@ -194,7 +194,7 @@ Noise ceilings on Z4: 0.962 (women), 0.935 (men), 0.405 (gap).
 
 ![EMD and Spearman with 95% location-bootstrap intervals, development zones (top) and the single Z4 run (bottom). The dotted line marks C0's EMD for women.](figures/fig_models.png){width=88%}
 
-What replicated on unseen data: **H1** (Z4 alone: gap +0.588 [+0.530, +0.646], night − day +0.199 [+0.092, +0.307]). **H2 holds on Z4**: C3's gap error is −0.320 [−0.40, −0.24] lower than both C2 and A1, and neither group's Spearman falls (C3 − C2: +0.016 [−0.01, +0.04] women, −0.005 [−0.05, +0.03] men; C3 − A1: +0.023 [+0.00, +0.05], +0.001 [−0.03, +0.03]). **H3 holds by its "at least one group" rule**, through men (EMD −0.030 [−0.05, −0.01]; women −0.017 [−0.04, +0.00]). C0 has the best point estimate on every metric and C3 is significantly worse than it; A6 is not significantly worse (A6 − C0 EMD +0.015 [−0.02, +0.05] women, +0.035 [0.00, +0.07] men, an interval touching zero; computed afterwards from the saved predictions, `results/final_test/followup_comparisons.md`), unlike on development zones where both intervals exclude zero; **augmentation (A6) and fine-tuning (A5) still improve C3** on EMD for both groups; F1 still does not help. What did not replicate cleanly: H3 holds only for men on Z4, and partial pooling's EMD advantage over A3 holds only for men. We report these as observed. After this single run nothing was changed; any further analysis on Z4 is exploratory.
+What replicated on unseen data: **H1** (Z4 alone: gap +0.588 [+0.530, +0.646], night − day +0.199 [+0.092, +0.307]). **H2 holds on Z4**: C3's gap error is −0.320 [−0.40, −0.24] lower than both C2 and A1, and neither group's Spearman falls (C3 − C2: +0.016 [−0.01, +0.04] women, −0.005 [−0.05, +0.03] men; C3 − A1: +0.023 [+0.00, +0.05], +0.001 [−0.03, +0.03]). **H3 holds by its "at least one group" rule**, through men (EMD −0.030 [−0.05, −0.01]; women −0.017 [−0.04, +0.00]). C0 has the best point estimate on every metric except the gap error, where C1 equals it (0.242), and C3 is significantly worse than C0; A6 is not significantly worse (A6 − C0 EMD +0.015 [−0.02, +0.05] women, +0.035 [0.00, +0.07] men, an interval touching zero; computed afterwards from the saved predictions, `results/final_test/followup_comparisons.md`), unlike on development zones where both intervals exclude zero; **augmentation (A6) and fine-tuning (A5) still improve C3** on EMD for both groups; F1 still does not help. What did not replicate cleanly: H3 holds only for men on Z4, and partial pooling's EMD advantage over A3 holds only for men. We report these as observed. After this single run nothing was changed; any further analysis on Z4 is exploratory.
 
 ### 6.1 Is the limit the features or the data? (RQ7)
 
