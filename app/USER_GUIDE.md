@@ -29,10 +29,10 @@ Average ratings for each of the six zones, from the survey (observed) or the mod
 - The model was trained on one campus only. The **unfamiliar input** warning fires on inputs far from the training photos (it flagged the survey's attention-check screens and the non-campus photos we tried), but ordinary street scenes from elsewhere may not trigger it, so do not rely on it as a filter. Blank or single-colour images are refused.
 - The women-men gap for a single photo is close to the measurement floor, so read it as an average difference, not a property of that one photo.
 - The photo model reads only the pixels. Your day/night choice sets the baseline, not the model's prediction. On the unseen test zone the simple day/night baseline was more accurate than the photo model.
-- Camera and time of day are partly confounded in the training photos, and no response times were recorded in the survey.
+- Camera and time of day are partly confounded in the training photos.
 
 ### Starting the app
-Python 3.12 or newer. From the `code/` folder:
+Python 3.12 or newer. From the project folder:
 
 ```
 python -m venv C:\Users\you\ssenv          (Windows; a short path avoids long-path errors)
