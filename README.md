@@ -30,7 +30,7 @@ The install is about 1 GB and should end with `Successfully installed`; the last
 | run the 33 tests | `%USERPROFILE%\ssenv\Scripts\python.exe -m pytest -q tests` |
 | recompute 68 headline numbers | `%USERPROFILE%\ssenv\Scripts\python.exe -m src.verify_final` |
 
-Always use this full path to Python. A plain `python` or `pip` can belong to another installation, which would not have the packages.
+Install with `python.exe -m pip` as shown, not `pip` on its own: some Windows laptops block `pip.exe` (a "Device Guard" message), and then the packages are never installed and the app stops with `No module named 'gradio'`. Keep the environment in `%USERPROFILE%\ssenv` too, because a long folder path can also break the install.
 
 The app opens at http://127.0.0.1:7860. Its first start downloads the CLIP weights (about 605 MB); after that it works offline. If the download stalls, run `set HF_HUB_DISABLE_XET=1` and start it again.
 
