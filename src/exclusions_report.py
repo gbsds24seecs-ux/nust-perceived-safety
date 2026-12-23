@@ -13,7 +13,7 @@ This script writes the published version instead:
   an input to the submission, with their scope stated.
 * image coverage and split-half reliability recomputed over the DEVELOPMENT ZONES ONLY.
 
-  python -m src.exclusions_report --data data --results results/interim \
+  python -m src.exclusions_report --data data \
       --out results/interim/exclusions.json
 """
 import argparse
@@ -42,7 +42,6 @@ RATER_LEVEL = {
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--results", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     d = Path(a.data)

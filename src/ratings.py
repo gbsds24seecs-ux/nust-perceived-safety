@@ -3,7 +3,7 @@
   python -m src.ratings --dir data/real            # reads raters.csv, ratings.csv; writes targets.csv etc.
 
 Exclusion rules (pre-registered 2026-12-06; the last two are amendments recorded on
-2026-12-09, before any real rating exists; see DECISIONS.md D11):
+2026-12-09, before any real rating exists; see PREREGISTRATION.md, Amendment 1):
   R0 research team's own test rater                    -> drop rater            [amendment 4]
   R1 consent missing                                   -> drop rater
   R2 failed both attention checks                      -> drop rater
@@ -34,7 +34,7 @@ from scipy.stats import spearmanr
 GROUPS = {"women": ["woman"], "men": ["man"], "all": ["woman", "man", "na", "prefer_not", "other"]}
 MIN_PER_GROUP = 10
 SPEED_MS, MAX_MS, MIN_RATINGS = 2000, 60000, 10
-# 12 Dec 2026 (final user decision, 18:28): response time is not recorded or used. R3 and R6
+# 12 Dec 2026 (final team decision, 18:28): response time is not recorded or used. R3 and R6
 # are off for every rater, including the one who answered before the change.
 USE_RESPONSE_TIME = False
 

@@ -109,7 +109,7 @@ def test_R0_drops_research_test_rater_and_off_manifest_ratings(campus, monkeypat
 
 
 def test_dev_only_mode_never_touches_the_test_zone(campus, tmp_path, monkeypatch):
-    """D-B: in dev-only mode the sealed test zone must not be loaded, scored or plotted.
+    """In dev-only mode the sealed test zone must not be loaded, scored or plotted.
 
     The check is made at the source: src.models.Data is wrapped so that every Data object
     built during the run records its image ids, and the test zone's ids must appear in none

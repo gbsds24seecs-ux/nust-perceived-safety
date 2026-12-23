@@ -1,6 +1,6 @@
 """Independent re-computation of the final headline numbers (Part II).
 
-Like src/verify.py, nothing here imports the functions it checks: every quantity is recomputed
+Nothing here imports the functions it checks: every quantity is recomputed
 from the released CSVs and result files with plain numpy/pandas and compared with what the
 harness wrote. Any disagreement is a FAIL and the script exits non-zero.
 

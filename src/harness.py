@@ -163,7 +163,7 @@ def oof_predict(config, data, d_split, hp, seeds, ckpt_dir=None):
         for s in use_seeds:
             fitted = factory().fit(sub_tr, seed=s, **hp)
             if ckpt_dir is not None and hasattr(fitted, "net"):
-                # D-L: the proposed model's weights for every seed and every development
+                # The proposed model's weights for every seed and every development
                 # fold, so a reader can load the exact model behind any reported number.
                 import torch as _torch
                 ckpt_dir.mkdir(parents=True, exist_ok=True)

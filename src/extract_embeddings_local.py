@@ -1,10 +1,9 @@
 """Extract frozen image embeddings for the 612 published survey images (local run).
 
-The Colab notebook (notebooks/extract_embeddings.ipynb) calls this same script.
 It embeds exactly the images the raters saw: the 900-px, EXIF-free copies published in
 the public survey repo, so the model and the raters see the same pixels.
 
-Preprocessing (decision D-G): a photo is padded to a square BEFORE resizing, never
+Preprocessing (Amendment 2): a photo is padded to a square BEFORE resizing, never
 centre-cropped, so nothing at the edge of a portrait photo is thrown away. The padding
 colour is the image's own mean RGB, so padding adds no brightness information that was
 not already in the photo (a black bar would make portrait photos look darker than they

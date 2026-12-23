@@ -2,22 +2,20 @@
 
 PY ?= python3
 DATA ?= data
-OUT  ?= results/interim
+OUT  ?= rebuild/interim
 
 test:
 	$(PY) -m pytest -q tests/
 	@if command -v node >/dev/null 2>&1; then node tests/test_allocation.js; else echo "node not found: skipping allocation tests"; fi
 
-# Rebuilds every number in results/interim from data/ alone.
-# No network, no Drive, no original photographs. The sealed test zone is never loaded.
+# Rebuilds the interim diagnostics kept in results/interim (exclusions and coverage, leakage
+# checks, ridge probe) from data/ alone, into $(OUT)/. No network and no photographs needed.
+# The complete interim submission is in the repository at tag v0.1-interim.
 reproduce-interim:
-	$(PY) -m src.harness --data $(DATA) --configs C0 C1 C2 C3 A1 A2 A3 --out $(OUT) --boot 2000 --dev-only
-	$(PY) -m src.figures      --data $(DATA) --results $(OUT) --out $(OUT)
-	$(PY) -m src.sensitivity  --data $(DATA) --results $(OUT) --out $(OUT)/sensitivity.md
-	$(PY) -m src.feature_probe --data $(DATA) --out $(OUT)/feature_probe.md
-	$(PY) -m src.exclusions_report --data $(DATA) --results $(OUT) --out $(OUT)/exclusions.json
+	mkdir -p $(OUT)
+	$(PY) -m src.exclusions_report --data $(DATA) --out $(OUT)/exclusions.json
 	$(PY) -m src.leakage_report    --data $(DATA) --out $(OUT)/leakage_checks.md
-	$(PY) -m src.verify       --data $(DATA) --results $(OUT) --out $(OUT)/verification.md
+	$(PY) -m src.feature_probe     --data $(DATA) --out $(OUT)/feature_probe.md
 
 # Re-extracts the frozen embeddings from the published survey images.
 # Needs network access and the images; not required to reproduce the results above.

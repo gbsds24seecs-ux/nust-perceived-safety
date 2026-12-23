@@ -4,7 +4,7 @@ Selects the 50 development images with the largest out-of-fold error of the C3 r
 model and writes one blank tagging workbook per rater, so the two students can tag the
 same images independently before reconciling.
 
-  python -m src.failure_sheet --data data --preds results/interim/dev_oof_predictions.csv \
+  python -m src.failure_sheet --data data --preds results/final_dev/dev_oof_predictions.csv \
       --images ../nust-safety-survey/images --out results/final_dev/failure_review
 
 Selection rule (fixed in Amendment 5 before any tag exists):
@@ -133,7 +133,7 @@ def write_workbook(df: pd.DataFrame, images: Path, path: Path, rater: str):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
-    ap.add_argument("--preds", default="results/interim/dev_oof_predictions.csv")
+    ap.add_argument("--preds", default="results/final_dev/dev_oof_predictions.csv")
     ap.add_argument("--images", required=True)
     ap.add_argument("--out", default="results/final_dev/failure_review")
     ap.add_argument("--raters", nargs="+", default=["Fatima", "Gulwarina"])

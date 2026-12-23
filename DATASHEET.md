@@ -2,7 +2,7 @@
 
 **Manifest version** `bd6187bb70f4` · **manifest hash** `a975fb2a612c719f` · **612 photographs, 594 locations, 35,976 ratings from 601 raters**
 
-This datasheet was written for the interim submission of a CS 419 semester project at NUST SEECS and updated for the final submission (v2). It describes a dataset the team collected and annotated itself. Figures that depend on rating *values* were reported for the five development zones only at the interim; the test zone was sealed until the single final evaluation (see §7).
+This datasheet was written for the interim submission of a CS 419 semester project at NUST SEECS and updated for the final submission (v2). It describes a dataset the team collected and annotated itself. Figures that depend on rating *values* were reported for the five development zones only at the interim; the test zone was sealed until the single final evaluation (see section 7).
 
 ---
 
@@ -14,7 +14,7 @@ This datasheet was written for the interim submission of a CS 419 semester proje
 
 **Who built it?** The two-student project team, for coursework. No funding. No external client.
 
-**Intended use.** Research and teaching on group-conditional ordinal prediction. It is explicitly *not* a tool for deciding where anyone should or should not walk, and not a security product (§9).
+**Intended use.** Research and teaching on group-conditional ordinal prediction. It is explicitly *not* a tool for deciding where anyone should or should not walk, and not a security product (section 9).
 
 ---
 
@@ -34,7 +34,7 @@ Each instance is one photograph of a location on the NUST H-12 campus (all outdo
 
 ### Zones
 
-Zones are six groups of locations, each defined by its campus landmarks (a photo joins the zone of its nearest landmark within 150 m, otherwise Z6). They are the unit of the train/test split (§7), so their sizes matter. **They are not separate, contiguous areas:** each zone is a set of patches around its landmarks, and patches of different zones touch. Three of Z4's four landmarks are 100–121 m from a development-zone landmark (the fourth is 232 m away), so some Z4 photos may have been taken close to development photos. Photo-level distances cannot be computed from the released files (GPS is withheld). No copied views cross the split: the highest test–development embedding similarity is 0.957, below the 0.985 duplicate threshold. Z4 is therefore best described as a held-out group of locations, not a geographically separate part of campus.
+Zones are six groups of locations, each defined by its campus landmarks (a photo joins the zone of its nearest landmark within 150 m, otherwise Z6). They are the unit of the train/test split (section 7), so their sizes matter. **They are not separate, contiguous areas:** each zone is a set of patches around its landmarks, and patches of different zones touch. Three of Z4's four landmarks are 100–121 m from a development-zone landmark (the fourth is 232 m away), so some Z4 photos may have been taken close to development photos. Photo-level distances cannot be computed from the released files (GPS is withheld). No copied views cross the split: the highest test–development embedding similarity is 0.957, below the 0.985 duplicate threshold. Z4 is therefore best described as a held-out group of locations, not a geographically separate part of campus.
 
 | Zone | Locations | Photos | Day | Night | Pairs | Role |
 |---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ A rating is an integer 1–5 answering *"If you were walking alone here, how saf
 
 **Who and when.** The photographs were taken by the project team on their own phones during ordinary campus hours, in December 2026: a night round first, then a daytime round on 11 December between 10:53 and 14:07. The manifest records the photographer field as `team` for all 612 images and does not distinguish which member took which photograph; this is a gap we would close if we repeated the collection.
 
-**Devices.** Two phones, by EXIF: iPhone 16 Pro Max (296 photos) and iPhone 17 (271). A further 45 photographs reached us through a channel that stripped EXIF, so their device is recorded as unknown. Camera is therefore partly confounded with time of day (§9).
+**Devices.** Two phones, by EXIF: iPhone 16 Pro Max (296 photos) and iPhone 17 (271). A further 45 photographs reached us through a channel that stripped EXIF, so their device is recorded as unknown. Camera is therefore partly confounded with time of day (section 9).
 
 **Zone assignment.** Each photograph is assigned to the zone of the nearest campus landmark, taken from a fixed landmark table, using the photograph's GPS coordinates; anything further than 150 m from every landmark falls back to Z6. **46 photographs carried no GPS** and were placed by eye by the team, flagged `zone_estimated_no_gps`. A further 91 photographs sit near a zone border (flagged `near_zone_border`) — they are assigned by the same rule, but we note them because zone is the split unit, so a borderline assignment is a borderline split decision.
 
@@ -77,9 +77,9 @@ About 1,070 files were gathered from the team's phones and shared folders. Curat
 | Blurry or black night photographs removed (`removed_blurry_night_v7.csv`) | **44** | 42 motion-blurred or out of focus (many shot through a car window), 2 entirely black |
 | **Final dataset** | **612** | — |
 
-The blur removal was done on **12 December at about 15:30**, by eye, over all 331 night photographs then in the set, and **before any survey rating had been analysed**. Dark-but-sharp night photographs were deliberately kept: darkness is signal here, blur is not. The removal took out the clearly unusable frames, not every soft one: **many of the remaining night photos still show some motion blur** (for example `7fa4264651`, `19f0da95fb`, `0ca9e6e3b1`). Removing those 44 images is what changed the manifest hash to `a975fb2a612c719f`; the split was declared against that hash (§7).
+The blur removal was done on **12 December at about 15:30**, by eye, over all 331 night photographs then in the set, and **before any survey rating had been analysed**. Dark-but-sharp night photographs were deliberately kept: darkness is signal here, blur is not. The removal took out the clearly unusable frames, not every soft one: **many of the remaining night photos still show some motion blur** (for example `7fa4264651`, `19f0da95fb`, `0ca9e6e3b1`). Removing those 44 images is what changed the manifest hash to `a975fb2a612c719f`; the split was declared against that hash (section 7).
 
-**Identifiers.** Each image id is derived from a hash of the original file, so ids are stable across re-runs. Original filenames, the name mapping, and the salt used for rater pseudonyms stay in private storage and are not released (§8).
+**Identifiers.** Each image id is derived from a hash of the original file, so ids are stable across re-runs. Original filenames, the name mapping, and the salt used for rater pseudonyms stay in private storage and are not released (section 8).
 
 **Published copies.** The images raters saw — and the images the model embeds — are resized to 900 px on the long side and re-encoded as JPEG quality 70 with all EXIF, including GPS, stripped. All 612 are published in the public survey repository. 8 of the 612 files are portrait; the rest are landscape files, but 46 of those are portrait photos saved with black bars on both sides (see below).
 
@@ -101,7 +101,7 @@ The blur removal was done on **12 December at about 15:30**, by eye, over all 33
 
 **Attention checks.** Two per rater, each an image carrying a visible instruction to select a specific value, placed at median positions 12 and 41 of 62 items.
 
-**Fieldwork.** The survey ran from 12 December to 14 December 2026 and was closed at about 12:00 on 14 December. Recruitment was by the team's own networks on campus: a convenience sample (§9).
+**Fieldwork.** The survey ran from 12 December to 14 December 2026 and was closed at about 12:00 on 14 December. Recruitment was by the team's own networks on campus: a convenience sample (section 9).
 
 ---
 
@@ -204,7 +204,7 @@ Never placed in any repository, public or private:
 
 Never collected at all: rater names, emails, ages, departments, IP addresses, user agents, screen sizes, platforms, languages, time zones, and — by a decision taken on 12 December — response times. The only rater attribute in the release is gender.
 
-**Released** (see §10): the public manifest (image id, zone, time of day, pair id, zone-estimated flag), the frozen splits and their hash, ratings in long form under salted pseudonyms, per-image per-group rating counts, the frozen embeddings, and the 612 published images.
+**Released** (see section 10): the public manifest (image id, zone, time of day, pair id, zone-estimated flag), the frozen splits and their hash, ratings in long form under salted pseudonyms, per-image per-group rating counts, the frozen embeddings, and the 612 published images.
 
 ---
 
@@ -214,13 +214,13 @@ We would rather state these than have them found.
 
 1. **Convenience sample.** Raters are NUST students recruited through the team's own networks over three days. They are not a random sample of campus, let alone of Pakistan. 55.9% are women.
 2. **One campus, one season, one week.** Every photograph is from the NUST H-12 campus in December 2026. Nothing here supports claims about other campuses, other cities, or other times of year.
-3. **The gap is near the noise floor.** See §6. This is the binding constraint on the project's headline question, and it was discovered from the data rather than assumed.
+3. **The gap is near the noise floor.** See section 6. This is the binding constraint on the project's headline question, and it was discovered from the data rather than assumed.
 4. **Only 18 matched day/night pairs**, against a planned 75% of locations. Night photographs are mostly car-window shots of places the team did not stop at, with stale GPS and no matching daytime view. The day/night effect is therefore estimated *across* locations with zone as a covariate; the 18 pairs are a descriptive within-location check only.
 5. **All 18 pairs are cross-device.** In every one of the 18, the day photograph and the night photograph were taken on different phones. So the within-pair day/night comparison is confounded with camera, and we do not use it as evidence on its own.
 6. **Camera and time of day are partly confounded generally**, not just in the pairs, because the two rounds were shot on different phones.
 7. **Many night photographs were taken from a moving car**, through glass. This affects framing, reflections and sharpness in a way that is not independent of which places are night-photographed.
 8. **46 photographs have a zone assigned by eye** because they carry no GPS, and 91 more sit near a zone border. Since zone is the split unit, these are the images whose split membership is least certain. The main analysis includes all 612; a sensitivity analysis repeats the headline results without them (41 of the 46 fall in the development zones, the other 5 in the sealed test zone).
-9. **No response times**, so no direct speeder detection (§6).
+9. **No response times**, so no direct speeder detection (section 6).
 10. **Perceived safety is not safety.** These labels record how a place *looks* to a viewer who has never been given context. A well-lit place can be unsafe and a dark one can be fine. Nothing in this dataset should be used to route people, to allocate policing, or to label any location as dangerous.
 11. **Gender is self-reported and binary in the released data.** Raters could choose "prefer not to say"; such raters would count toward the all-rater target but toward neither group, because the project's question is specifically about two groups. In the event, none of the 601 kept raters chose it.
 
@@ -249,7 +249,7 @@ The 612 images themselves stay in the public survey repository, which the README
 
 **A check made in Part II.** Some daytime photos have low observed ratings (near 2). We confirmed this is not a data fault: the survey scale reads 1 = very unsafe, 5 = very safe; day photos average higher than night photos (3.49 vs 2.37 for women, development zones); brightness correlates with the mean rating at r = 0.71; and the survey records the id from the same manifest entry as the photo shown. Only 6 of 275 development day photos average below 2.5; 4 of the 6 are empty, tree-covered, isolated spots in one part of Z5 (the others are in Z1 and Z6), and each was rated by 52-69 people (30-44 women, 21-29 men).
 
-**Maintenance.** The dataset is frozen. If an error is found, the fix will be recorded as a dated amendment in `PREREGISTRATION.md` and in `DECISIONS.md`, with a new manifest hash, and results will be re-run rather than patched.
+**Maintenance.** The dataset is frozen. If an error is found, the fix will be recorded as a dated amendment in `PREREGISTRATION.md`, with a new manifest hash, and results will be re-run rather than patched.
 
 ### Image-quality audit (Part II, after the freeze)
 

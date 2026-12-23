@@ -4,8 +4,7 @@
   python -m src.embeddings stub  --site survey_site --out data/real/emb_stub.npz
 
 The real CLIP and DINOv2 embeddings come from src.extract_embeddings_local and
-src.part2_embed (or notebooks/extract_embeddings.ipynb, which calls the same scripts on
-Colab). The stub encoder let the whole pipeline run on the real photos before the model
+src.part2_embed. The stub encoder let the whole pipeline run on the real photos before the model
 weights were reachable from our machine: colour histograms plus a tiny downsampled grey image. It is clearly labelled STUB and is never used for reported results.
 """
 import argparse

@@ -1,4 +1,4 @@
-"""Build the public data release from the private working files (D-K).
+"""Build the public data release from the private working files.
 
   python -m src.release --dir data/real --out data/release
 

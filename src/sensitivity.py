@@ -1,11 +1,11 @@
-"""Sensitivity of the headline numbers to the 46 estimated-zone photographs (decision D-F).
+"""Sensitivity of the headline numbers to the 46 estimated-zone photographs.
 
 46 photographs carry no GPS and had their zone assigned by eye. Zone is the split unit,
 so these are the images whose split membership is least certain. The main analysis keeps
 them; this repeats the headline H1 figures and the C3-vs-C2 gap error without them.
 
-  python -m src.sensitivity --data data/real --results results/interim \
-      --out results/interim/sensitivity.md
+  python -m src.sensitivity --data data/real --results results/final_dev \
+      --out results/final_dev/sensitivity.md
 """
 import argparse
 import json
