@@ -31,6 +31,8 @@ from src.harness import load_data, avg_preds
 from src.models import GROUPS, make
 
 N_BOOT = 2000
+# Measured from the survey images; reused when the images are not available.
+SHIPPED_PROPS = Path(__file__).resolve().parents[1] / "results/final_dev/failure/image_properties.csv"
 
 
 # ---------------------------------------------------------------- helpers
@@ -266,7 +268,7 @@ def main(argv=None):
     ap.add_argument("--results", default="results/final_dev")
     ap.add_argument("--images", default=None,
                     help="folder of the published survey images; if omitted, the shipped "
-                         "image_properties.csv in --out is reused")
+                         "image_properties.csv is reused")
     ap.add_argument("--out", default="results/final_dev/failure")
     ap.add_argument("--reference", default="C3")
     ap.add_argument("--robust-configs", nargs="+", default=["C3", "A6", "F1"])
@@ -310,10 +312,7 @@ def main(argv=None):
         props = image_props(d.ids, Path(a.images))
         props = props.merge(man[["image_id", "zone_estimated"]], on="image_id")
     else:
-        shipped = out / "image_properties.csv"
-        if not shipped.exists():
-            raise SystemExit("pass --images <survey images folder>: no image_properties.csv to reuse")
-        props = pd.read_csv(shipped)
+        props = pd.read_csv(SHIPPED_PROPS)
         props = props.set_index("image_id").loc[d.ids].reset_index()
     props.to_csv(out / "image_properties.csv", index=False, lineterminator="\n")
     df, tabs = stratify(d, preds[a.reference], props, a.reference)

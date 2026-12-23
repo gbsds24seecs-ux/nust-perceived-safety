@@ -1,7 +1,7 @@
 """Image-quality audit of all 612 photos and a development-zone sensitivity run (exploratory).
 
   python -m src.image_audit --images ../nust-safety-survey/images --out results/final_dev/image_audit
-  python -m src.image_audit --out results/final_dev/image_audit      # reuse the shipped flags
+  python -m src.image_audit --out results/final_dev/image_audit      # no images: reuse the shipped flags
 
 Written after the freeze, in answer to a review that found photos the datasheet said had
 been removed. The frozen dataset is not changed. Three kinds of photo are counted:
@@ -33,6 +33,8 @@ from src.models import GROUPS, Pred, make
 
 INDOOR = {"168681e7ba": "indoor lobby", "453970b176": "taken from an open entrance looking into a building"}
 SEEDS = [0, 1, 2, 3, 4]
+# Measured from the survey images; reused when the images are not available.
+SHIPPED_FLAGS = Path(__file__).resolve().parents[1] / "results/final_dev/image_audit/image_flags.csv"
 
 
 def bar_widths(path):
@@ -125,7 +127,8 @@ def main(argv=None):
         f = flags(a.images, man)
         f.to_csv(a.out / "image_flags.csv", index=False, lineterminator="\n", float_format="%.6f")
     else:
-        f = pd.read_csv(a.out / "image_flags.csv")
+        f = pd.read_csv(SHIPPED_FLAGS)
+        f.to_csv(a.out / "image_flags.csv", index=False, lineterminator="\n", float_format="%.6f")
     counts = (f.groupby("time_of_day")[["barred", "indoor", "low_sharpness"]].sum().astype(int))
     by_zone = f.assign(any_flag=f.barred | f.indoor | f.low_sharpness).groupby("zone")[
         ["barred", "indoor", "low_sharpness", "any_flag"]].sum().astype(int)
